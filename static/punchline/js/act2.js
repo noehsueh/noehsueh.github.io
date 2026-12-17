@@ -15,7 +15,7 @@
   root.innerHTML = `
     <section class="a2-park a2-wide" id="wrong-park">
       <header><p class="a2-kicker">Contest 625</p><h3>Which <i>Jurassic Park</i> joke ranked first?</h3>
-      <p>A caveman steps up to the plate. Three entrants made the same pun on Fenway Park and <i>Jurassic Park</i>. Can you put the three captions in order? Choose each one to reveal its place among ${park.n.toLocaleString('en-US')} entries.</p></header>
+      <p>So your joke is taken. Is it doomed? Here, a caveman steps up to the plate, and three entrants take a swing at the same pun on Fenway Park and <i>Jurassic Park</i>. Can you put the three captions in order? Choose each one to reveal its place among ${park.n.toLocaleString('en-US')} entries.</p></header>
       <figure class="a2-cartoon"><img src="assets/images/park.jpg" loading="lazy" alt="A caveman with a wooden club steps up to home plate. A catcher looks up at him."><figcaption>The New Yorker Cartoon Caption Contest</figcaption></figure>
       <div class="a2-park-cards">
         ${park.markers.map((row, i) => '<button type="button" data-park="' + i + '" aria-pressed="false"><span>“' + text(row.caption) + '”</span><strong>' + window.Story.motion.ballIcon + 'Reveal place</strong></button>').join("")}
@@ -24,15 +24,16 @@
       <p class="a2-park-caption" aria-live="polite"></p>
     </section>
     <div class="a2-reading">
-      <p>If three captions can share a punchline and place so differently, what makes one version funnier?</p>
+      <p>Three people had the same joke, and all three beat more than 99% of the field. So don’t panic if someone got there first. But would they have done even better with something nobody else thought of?</p>
     </div>`;
 
   const chart = (name) => root.querySelector('[data-a2-chart="' + name + '"]');
   const parkShown = new Set();
-  // The line starts with all 5,681 places. After the first landing it zooms in to the top 30.
-  const ZOOM = 30;
-  let parkLimit = park.n;
-  const parkX = place => 41 + (place - 1) * 525 / (parkLimit - 1);
+  const ordinal = place => place.toLocaleString("en-US") +
+    (place % 100 >= 11 && place % 100 <= 13 ? "th" : {1: "st", 2: "nd", 3: "rd"}[place % 10] || "th");
+  // Places run from 1st to 5,681st on a log scale, so the top places don't pile up on one end.
+  const parkX = place => 41 + 525 * Math.log(place) / Math.log(park.n);
+  const parkTicks = [1, 10, 100, 1000, park.n];
   // Screen position of one caption on the line as it is drawn right now.
   function parkSpot(index) {
     const box = chart("park").querySelector("svg").getBoundingClientRect();
@@ -41,42 +42,19 @@
       length: 525 * scale, right: box.left + 566 * scale};
   }
   function drawPark() {
-    const zoomed = parkLimit === ZOOM;
     let marks = line(41, 49, 566, 49);
-    if (zoomed) {
-      for (let place = 1; place <= ZOOM; place++) {
-        marks += line(parkX(place), 49, parkX(place), place === 1 || place % 10 === 0 ? 57 : 53);
-      }
-      marks += [1, 10, 20, 30].map(place => label(parkX(place), 75, place === 1 ? "1st" : place + "th", 'text-anchor="middle"')).join("");
-    } else {
-      marks += label(41, 75, "1st", 'text-anchor="middle"') +
-        label(566, 75, Math.round(parkLimit).toLocaleString("en-US") + (parkLimit === park.n ? "st" : ""), 'text-anchor="end"');
-    }
+    parkTicks.forEach((place, i) => {
+      marks += line(parkX(place), 49, parkX(place), 56) +
+        label(parkX(place), 75, ordinal(place), 'text-anchor="' + (i === parkTicks.length - 1 ? "end" : "middle") + '"');
+    });
     for (const index of parkShown) {
       const row = park.markers[index];
       marks += dot(parkX(row.place), 49, 6, "a2-blue") +
         label(parkX(row.place), 29, row.label, 'text-anchor="middle" class="a2-plot-bold"');
     }
-    marks += label(303, 99, zoomed ? "Zoomed in: the top 30 of 5,681 captions" : parkLimit === park.n ? "All 5,681 captions, ranked by readers" : "Zooming in…", 'text-anchor="middle"');
-    chart("park").innerHTML = graphic("Leaderboard. " + (zoomed ? "Zoomed into the top 30 of 5,681 entries. " : "All 5,681 entries. ") +
+    marks += label(303, 99, "All " + park.n.toLocaleString("en-US") + " captions, ranked by readers · log scale", 'text-anchor="middle"');
+    chart("park").innerHTML = graphic("Leaderboard of all " + park.n.toLocaleString("en-US") + " entries on a log scale. " +
       [...parkShown].map(i => park.markers[i].label).join(", "), 607, 104, marks);
-  }
-  function zoomPark() {
-    if (parkLimit !== park.n) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      parkLimit = ZOOM;
-      drawPark();
-      return;
-    }
-    const start = performance.now() + 650, duration = 1100;
-    parkLimit = park.n - 1e-6;
-    (function step(now) {
-      const t = Math.min(1, Math.max(0, (now - start) / duration));
-      const eased = t * t * (3 - 2 * t);
-      parkLimit = t === 1 ? ZOOM : park.n * (ZOOM / park.n) ** eased;
-      if (t) drawPark();
-      if (t < 1) requestAnimationFrame(step);
-    })(performance.now());
   }
 
   drawPark();
@@ -96,12 +74,13 @@
         // Keep the ball on the card, so a reader can watch the hit again.
         button.querySelector("strong").innerHTML = window.Story.motion.ballIcon + park.markers[index].label + '<small>Hit it again</small>';
         drawPark();
-        zoomPark();
         // The takeaway waits until all three places are out.
         if (parkShown.size === park.markers.length) {
           const caption = root.querySelector(".a2-park-caption");
-          const [first, second, third] = park.markers.map(row => row.label);
-          caption.textContent = `The three versions ranked ${first}, ${second} and ${third}. All three made the top ${ZOOM}.`;
+          const ranked = [...park.markers].sort((a, b) => a.place - b.place);
+          const fewest = Math.min(...park.markers.map(row => row.votes));
+          caption.textContent = `The same pun placed ${ranked[0].label}, ${ranked[1].label} and ${ranked[2].label} of ${park.n.toLocaleString("en-US")}. ` +
+            `Each place rests on at least ${fewest.toLocaleString("en-US")} reader ratings, so the gaps aren’t down to a few votes.`;
           caption.classList.add("shown");
         }
       });

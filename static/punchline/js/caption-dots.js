@@ -44,24 +44,55 @@
   const fmt = value => value.toFixed(3);
   const lerp = (a, b, t) => a + (b - a) * t;
   const clamp = x => Math.min(1, Math.max(0, x));
-  const concentration = counts => {
+  // NMF can split one idea into several topics. export_topics.py merges topics whose top
+  // terms share at least two content words, and the scores below count merged ideas.
+  const { ideas, baseline } = data.topicModel;
+  const ideaCounts = id => ideas[id].map(idea => idea.reduce((sum, topic) => sum + contests[id][topic], 0));
+  const largestShare = counts => Math.max(...counts) / counts.reduce((sum, count) => sum + count, 0);
+  // Divide by the log of the topic count before merging, so fewer ideas reads as more concentrated.
+  const concentration = (counts, topicCount = counts.length) => {
     const total = counts.reduce((sum, count) => sum + count, 0);
     const shares = counts.filter(count => count > 0).map(count => count / total);
-    return clamp(1 + shares.reduce((sum, share) => sum + share * Math.log(share), 0) / Math.log(counts.length));
+    return clamp(1 + shares.reduce((sum, share) => sum + share * Math.log(share), 0) / Math.log(topicCount));
   };
-  const contestScores = Object.values(contests).map(concentration).sort((a, b) => a - b);
-  const quantile = fraction => {
-    const index = fraction * (contestScores.length - 1);
+  const scoreContest = id => concentration(ideaCounts(id), contests[id].length);
+  const contestIds = Object.keys(contests);
+  const contestScores = contestIds.map(scoreContest).sort((a, b) => a - b);
+  const sortedQuantile = (values, fraction) => {
+    const index = fraction * (values.length - 1);
     const low = Math.floor(index);
-    return lerp(contestScores[low], contestScores[Math.ceil(index)], index - low);
+    return lerp(values[low], values[Math.ceil(index)], index - low);
   };
-  const roomScore = concentration(contests[776]);
+  const quantile = fraction => sortedQuantile(contestScores, fraction);
+  const mixedScores = baseline.map(draw => draw.concentration).sort((a, b) => a - b);
+  const mixedLargest = baseline.map(draw => draw.largest).sort((a, b) => a - b);
+  const mixedBand = [sortedQuantile(mixedScores, .05), sortedQuantile(mixedScores, .95)];
+  const roomScore = scoreContest('776');
   const middleRange = `${quantile(.1).toFixed(2)} to ${quantile(.9).toFixed(2)}`;
-  const meanLargestShare = Object.values(contests).reduce((sum, counts) =>
-    sum + Math.max(...counts) / counts.reduce((total, count) => total + count, 0), 0) / contestScores.length;
-  $('#concentration-reading').textContent = `Across ${contestScores.length} contests, the largest topic took about ${Math.round(meanLargestShare * 100)}% of assigned captions on average. The middle 80% of concentration scores ranged from ${middleRange}, so some cartoons drew a wider mix of ideas than others.`;
+  const contestLargest = contestIds.map(id => largestShare(ideaCounts(id))).sort((a, b) => a - b);
+  const aboveMixed = contestScores.filter(score => score > mixedBand[1]).length / contestScores.length;
+  const mergedContests = contestIds.filter(id => ideas[id].some(idea => idea.length > 1)).length;
+  // In the living room, the idea that holds the largest topic: the husband working at home.
+  const remoteIdea = ideas['776'].find(idea => idea.includes(topics[0].id));
+  const remoteIds = new Set(remoteIdea.map(String));
+  const remoteShare = topics.filter(topic => remoteIds.has(String(topic.id)))
+    .reduce((sum, topic) => sum + topic.entries, 0) / assigned;
+  const phraseIds = ids.filter(id => phraseBins[id] !== '0');
+  const remotePhrase = phraseIds.filter(id => remoteIds.has(assignments[id])).length / phraseIds.length;
+  const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+  const capital = word => word[0].toUpperCase() + word.slice(1);
+  const pct = value => Math.round(100 * value) + '%';
+  $('#largest-share').textContent = (100 * topics[0].entries / assigned).toFixed(1) + '%';
+  $('#remote-count').textContent = words[remoteIds.size];
+  $('#remote-share').textContent = (100 * remoteShare).toFixed(1) + '%';
+  $('#remote-phrase').textContent = pct(remotePhrase);
+  const belowRoom = contestScores.filter(score => score < roomScore).length / contestScores.length;
+  $('#merged-contests').textContent = mergedContests;
+  $('#mixed-draws').textContent = baseline.length;
+  $('#concentration-reading').textContent = `In the typical contest, the largest idea took ${pct(sortedQuantile(contestLargest, .5))} of captions. In the mixed samples it took ${pct(sortedQuantile(mixedLargest, .5))}. ${capital(pct(aboveMixed))} of contests score above 95% of the mixed samples. In those cartoons, readers clearly converge on the same ideas. The living room scores ${roomScore.toFixed(2)}, more concentrated than ${pct(belowRoom)} of contests.`;
+  $('#concentration-caveat').textContent = `The rest overlap with the mixed samples. Those cartoons drew a wide spread of ideas, or ideas our keyword rule could not tell apart.`;
   const concentrationCaption = $('#concentration-caption');
-  concentrationCaption.textContent = `Each bar counts contests. The rust line marks the living-room cartoon at ${roomScore.toFixed(2)}.`;
+  concentrationCaption.textContent = `Each bar counts contests. The gray band holds 90% of the mixed samples. The rust line marks the living room at ${roomScore.toFixed(2)}.`;
   function ease(value) {
     const t = clamp(value);
     return t * t * (3 - 2 * t);
@@ -74,7 +105,7 @@
     ['all-captions', 'Every caption, three topics', '1 dot = 1 caption'],
     ['topic-distribution', 'Living-room topics', 'Number of entries'],
     ['topic-shares', 'Living-room topics', 'Share of assigned entries'],
-    ['topic-concentration', 'Topic concentration', `Across ${contestScores.length} contests`],
+    ['topic-concentration', 'Idea concentration', `Across ${contestScores.length} contests`],
     ['theme-odds', 'Living-room topics', 'Top 10% within topic']
   ];
   const concentrationFrame = phraseStages.findIndex(([id]) => id === 'topic-concentration');
@@ -132,7 +163,7 @@
   const topicMembers = new Map(topics.map(topic => [String(topic.id), []]));
   ids.forEach(id => topicMembers.get(assignments[id])?.push(id));
   topicChart.innerHTML = topics.map(topic => `
-    <button type="button" class="topic-row" aria-pressed="false">
+    <button type="button" class="topic-row${remoteIds.has(String(topic.id)) ? ' remote' : ''}" aria-pressed="false">
       <span title="${escape(topic.keywords.join(', '))}">${escape(topKeywords(topic))}</span>
       <span class="topic-total"></span>
       <span class="topic-track" aria-hidden="true" style="width:${100 * topic.entries / topics[0].entries}%">
@@ -152,13 +183,15 @@
   function labelTopics(frame) {
     const showingFavorites = frame === favoritesFrame;
     topicChart.classList.toggle('show-favorites', showingFavorites);
+    topicChart.classList.toggle('show-remote', frame === 5);
     topics.forEach((topic, index) => {
       const value = showingFavorites ? percentage(topic.favorites / topic.entries)
         : frame === 5 ? percentage(topic.entries / assigned) : topic.entries.toLocaleString('en-US');
       const row = topicRows[index];
       row.querySelector('.topic-total').textContent = value;
       const summary = showingFavorites ? value + ' in the top tenth (' + topic.favorites + ' of ' + topic.entries + ' entries)'
-        : frame === 5 ? value + ' of assigned entries' : value + ' entries';
+        : frame === 5 ? value + ' of assigned entries' + (remoteIds.has(String(topic.id)) ? ', part of working at home' : '')
+        : value + ' entries';
       row.setAttribute('aria-label', topic.keywords.slice(0, 3).join(', ') + '. ' + summary + '. Read a caption.');
     });
   }
@@ -779,6 +812,10 @@
     const x = value => left + width * value / concentrationMax;
     const y = count => bottom - (bottom - top) * count / ceiling;
 
+    // Where 90% of the mixed samples fall: captions from different cartoons share no idea.
+    ctx.fillStyle = '#e4e5e1';
+    ctx.fillRect(x(mixedBand[0]), top, x(mixedBand[1]) - x(mixedBand[0]), bottom - top);
+    text('Mixed', x(mixedBand[1]) - 4, top + 13, '#6b6d69', 'right', '11px DM, sans-serif');
     for (const tick of [0, ceiling / 2, ceiling]) {
       text(String(tick), left - 8, y(tick) + 4, ink, 'right');
       line(left, y(tick), right, y(tick), tick === 0 ? ink : '#d1d1cc');
@@ -818,7 +855,7 @@
       $('#phrase-paper').classList.toggle('exploring', frame === 2 || frame === 3);
       if (frame >= 4 && !showingConcentration) labelTopics(frame);
       phraseCanvas.setAttribute('aria-label', showingConcentration ?
-        `Histogram of topic concentration across ${contestScores.length} contests. The middle 80% range from ${middleRange}. Contest 776 has a score of ${roomScore.toFixed(2)}.` : [
+        `Histogram of idea concentration across ${contestScores.length} contests. The middle 80% range from ${middleRange}. 90% of mixed samples fall between ${mixedBand[0].toFixed(2)} and ${mixedBand[1].toFixed(2)}. Contest 776 has a score of ${roomScore.toFixed(2)}.` : [
         '970 of 7,580 entries contain working from home.',
         'Zoomed view showing all 72 additional matches for works from home in rust.',
         spaceLabel,

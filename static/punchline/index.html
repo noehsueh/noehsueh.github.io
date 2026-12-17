@@ -9,7 +9,7 @@
 <link rel="icon" href="assets/images/mark.svg">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/bodoni-moda-latin-standard-normal.woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css?v=948fa37e">
-<link rel="stylesheet" href="css/act1.css?v=ea97dbd4">
+<link rel="stylesheet" href="css/act1.css?v=89f789e7">
 <link rel="stylesheet" href="css/act2.css?v=54a3f343">
 <link rel="stylesheet" href="css/shapes.css?v=825b0814">
 <link rel="stylesheet" href="css/act3.css?v=28b958c1">
@@ -37,7 +37,7 @@
     <div class="titleblock">
       <p class="eyebrow">Humor &amp; Cartoons</p>
       <h1>Someone<br>Already Wrote<br><em>Your Joke.</em></h1>
-      <p class="deck" id="introduction" tabindex="-1">Each week, <i>The New Yorker</i> publishes a cartoon without a caption. Readers write their own lines and rate other entries on a three-point scale from “not funny” to “funny.” We followed more than two million captions across 376 contests to see which ideas people kept coming back to and which jokes made readers laugh.</p>
+      <p class="deck" id="introduction" tabindex="-1">Each week, <i>The New Yorker</i> publishes a cartoon without a caption. Thousands of people send in a line, each quietly sure theirs is the one. Readers rate them on a three-point scale from “not funny” to “funny.” We went through more than two million captions across 376 contests to see what wins a crowd over. Consider it your coaching session.</p>
     </div>
     <div class="studio">
       <div class="drawing">
@@ -96,14 +96,14 @@
     </figure>
     <div class="passages">
       <div id="decision">
-        <p>Say your caption was about working from home. How many other people had the same idea? An exact search for “working from home” finds 970 of the 7,580 entries for this cartoon.</p>
+        <p>Say your caption is about working from home. The good news is that it’s a solid idea. The bad news is that an exact search for “working from home” finds it in 970 of the 7,580 entries for this cartoon.</p>
       </div>
       <div id="what-did-the-count-miss">
-        <p>An exact search misses small changes in wording. Add “works from home” and 72 more captions light up.</p>
+        <p>And those are only the people who phrased it exactly your way. Add “works from home” and 72 more captions light up.</p>
       </div>
       <div class="embedding-step" id="caption-space">
-        <h3>What are the main ideas?</h3>
-        <p>We could keep adding phrases by hand, but we’d have to guess what to look for in every cartoon. Instead, we turn each caption into a <strong>vector</strong>, a list of numbers a model can compare.</p>
+        <h3>Which ideas are already taken?</h3>
+        <p>Before you try another joke, let’s see what everyone else came up with. We could keep adding phrases by hand, but we’d have to guess what to look for in every cartoon. Instead, we turn each caption into a <strong>vector</strong>, a list of numbers a model can compare.</p>
         <p>We first treat “work from home,” “works from home” and “working from home” as the same feature. Then <strong>TF–IDF</strong> gives each caption one number for each word or word pair, with more weight for distinctive terms. That makes <span id="term-count">5,505</span> numbers per caption, far too many to draw.</p>
         <p><strong>Non-negative matrix factorization</strong> (NMF) finds groups of terms that tend to appear in the same captions. We ask it for six groups. Each group becomes an axis that measures how strongly a caption uses those terms. Here are three of those axes, named after their top words.</p>
         <p>A and B lie on the same axis. “Yep” takes up part of A’s weight, so its arrow is shorter, but it points the same way. The freezer joke shares almost nothing with these groups and stays near the corner.</p>
@@ -120,17 +120,21 @@
         <p>Some groups are easy to read from their keywords. “Work from home” and “pandemic” suggest remote work. “Living room” points to jokes about the space itself, and “loves” shows up in jokes about enjoying the setup. Pick a bar to read an example. <a href="#topic-method">How we found the topics</a></p>
       </div>
       <div class="embedding-step" id="topic-shares">
-        <p>Switch to percentages and one idea stands out. The work-from-home topic alone accounts for 25.8% of the captions the model could group. For this cartoon, <strong>we do think similarly.</strong></p>
+        <p>Switch to percentages. The largest topic holds <span id="largest-share">25.8%</span> of the captions the model could group, but it isn’t the only one about his job moving home. The model split that idea by the words around it: the pandemic, Matt, how much he loves it, and bringing work home. We treat topics as one idea when their top three terms share at least two words. Here <span id="remote-count">four</span> topics, in rust, share “work” and “home.” Together they hold <strong id="remote-share">64.7%</strong> of captions and <span id="remote-phrase">98%</span> of the 1,042 exact-phrase matches we counted at the start.</p>
+        <p>Counted as one idea, working at home fills nearly two-thirds of the room. For this cartoon, <strong>we do think similarly.</strong> Expect company.</p>
       </div>
       <div class="embedding-step" id="topic-concentration">
-        <h3>Does it happen with other cartoons?</h3>
-        <p>We repeat the analysis for each contest and use <strong>entropy</strong> to measure how evenly the captions are spread across its eight topics. We plot 1 minus normalized entropy, so higher values mean more captions are concentrated in a few topics.</p>
+        <h3>Is it just this cartoon?</h3>
+        <p>We repeat the analysis for each contest and merge topics with the same rule. It joined split ideas in <span id="merged-contests">49</span> contests, such as “reinventing the wheel” and “a fly in my soup.” Then we use <strong>entropy</strong> to measure how evenly captions spread across the ideas. We plot 1 minus entropy divided by the log of eight topics, so higher values mean captions crowd into fewer ideas.</p>
+        <p>Some concentration appears by chance, because the model always finds a few large topics. To see how much, we drew <span id="mixed-draws">100</span> samples of captions mixed from many cartoons, each the size of a real contest, and scored them the same way. Captions written for different cartoons share no idea.</p>
         <p id="concentration-reading"></p>
+        <p id="concentration-caveat"></p>
       </div>
       <div class="embedding-step" id="theme-odds">
-        <h3>Do common ideas get more laughs?</h3>
+        <h3>Should you avoid the popular idea?</h3>
         <p>Back in the living room, we call the captions in the <strong>top tenth by reader rating</strong> audience favorites. Blue shows how many favorites each topic produced. The percentage beside each bar shows the share of that topic’s entries that made the cut.</p>
         <p>Every topic produced favorites, and none accounted for more than half. In the largest topic, work from home, about 7% of entries made the cut. In the much smaller living-room topic, about 17% did. Picking the most popular idea doesn’t guarantee a crowd favorite.</p>
+        <p>That’s one cartoon, though. Across all the contests in our <a href="https://github.com/epfl-ada/ada2026-ada-2026-project-group-95/blob/project_template/results.ipynb">results notebook</a>, which grouped the topics slightly differently, a topic’s size made almost no difference to its share of favorites. A popular idea won’t carry your joke. It won’t sink it, either.</p>
       </div>
     </div>
   </div>
@@ -147,7 +151,7 @@
     <div class="passages">
       <div class="embedding-step" id="compare-directions">
         <h3>How close are two captions?</h3>
-        <p>Let’s start with the wording. To see whether originality relates to ratings, we’ll use caption vectors to measure how close two entries are.</p>
+        <p>If everyone has the same idea, maybe you can win by being original. First we need a way to measure that, so we’ll use caption vectors to see how close two entries are.</p>
         <p><strong>Cosine similarity</strong> is the cosine of the angle between two vectors. The smaller the angle, the higher the score. A and B point almost the same way. Choose C to compare a different caption with A.</p>
         <div class="embedding-choices">
           <div><b>A</b><span>“Yep, he’s still working from home.”</span></div>
@@ -174,13 +178,13 @@
         <p>Subtract that average from 1 to get the <strong>originality score</strong>. A higher score means the caption sits farther from even its closest neighbors.</p>
         <p class="score-equation"><small>Opening line · raw originality score</small><span id="originality-calculation"></span></p>
         <p>Our opening line sits closer to its neighbors than about <b>98%</b> of the entries we could score.</p>
-        <p>All the computer sees is text. An unexpected punchline, a typo and a sentence about the wrong cartoon can all look original.</p>
+        <p>All the computer sees is text. An unexpected punchline, a typo and a sentence about the wrong cartoon can all look original. The computer is easily impressed.</p>
         <a class="embedding-method" href="#method-originality">How we scored originality</a>
       </div>
       <div class="embedding-step" id="a2-bet">
         <h3>Which group got more laughs?</h3>
         <p>We lined up these captions from familiar to original and divided them into ten groups. Now we can compare groups of about the same size.</p>
-        <p>Look at the two ends. Which had more audience favorites in the living room?</p>
+        <p>Time to place your bet. Look at the two ends. Which had more audience favorites in the living room?</p>
         <div class="choices" role="group" aria-label="Predict which end had more audience favorites">
           <button data-bet="familiar">Most familiar</button>
           <button data-bet="original">Most original</button>
@@ -203,14 +207,14 @@
     <p>Cartoons © their artists and <i>The New Yorker</i>, animated here for a course project. Captions and ratings from the <a href="https://nextml.github.io/caption-contest-data/">Caption Contest dataset</a>.</p>
   </div>
 </footer>
-<script src="js/content.js?v=ebb018cf"></script>
+<script src="js/content.js?v=0252a314"></script>
 <script src="js/story.js?v=1e43f3a1"></script>
 <script src="js/motion.js?v=5a7e554c"></script>
 <script src="js/nav.js?v=6c17063f"></script>
 <script src="js/act1.js?v=81a1df5f"></script>
-<script src="js/caption-dots.js?v=3dba9037"></script>
-<script src="js/act2.js?v=25ba04c1"></script>
-<script src="js/shapes.js?v=c1e362c6"></script>
-<script src="js/act3.js?v=ab48c96e"></script>
+<script src="js/caption-dots.js?v=2dbc2e03"></script>
+<script src="js/act2.js?v=e6d8f2ef"></script>
+<script src="js/shapes.js?v=b4dde3e5"></script>
+<script src="js/act3.js?v=0a3eaf89"></script>
 </body>
 </html>

@@ -66,7 +66,7 @@
     <div class="a3-text" id="would-you-send-it-in">
       <div class="a3-kicker">YOUR TURN, AGAIN</div>
       <h2>Would you send it in?</h2>
-      <p>Even across hundreds of cartoons, our word-based originality score explains only about <strong>0.5%</strong> of the variation in ratings within a contest. Two lines can sound almost identical and finish thousands of places apart.</p>
+      <p>That’s the end of your coaching, so here’s a confession from the coaches. Even across hundreds of cartoons, our word-based originality score explains only about <strong>0.5%</strong> of the variation in ratings within a contest. Two lines can sound almost identical and finish thousands of places apart.</p>
       <p>Take another look at your own caption. Keep it, change it, or start over.</p>
       <img class="a3-inline-cartoon" src="assets/images/room.jpg" width="2560" height="1905" loading="lazy" alt="The women on the sofa, waiting for your caption.">
       <label class="a3-field-label" for="a3-caption">YOUR CAPTION</label>
@@ -99,11 +99,13 @@
       <div class="a3-kicker">BACK TO THE BEGINNING</div>
       <h2>Someone already<br>wrote your joke.</h2>
       <img class="a3-ending-cartoon" width="2560" height="1905" loading="lazy" src="assets/images/room.jpg" alt="The living room cartoon.">
-      <div class="a3-ending-card"><p class="a3-your-line" hidden></p><div class="a3-warning">${data.phrase.working - 1} other captions already say<br><strong>“working from home.”</strong></div><p class="a3-note">Remember the warning for our example caption?</p></div>
-      <p>We kept seeing strangers land on the same idea. A popular theme brought in plenty of favorites, but gave any one entry little advantage.</p>
-      <p>Some cartoons seemed to reward a small twist. Others favored a familiar line. The most unusual captions scored lowest on average, yet that tells us very little about yours.</p>
-      <p>One writer submitted “Yep, he’s still working from home.” It placed <strong>48th out of 7,580</strong>.</p>
-      <p class="a3-last">Still want to start over?</p>
+      <div class="a3-ending-card"><p class="a3-your-line" hidden></p><div class="a3-warning">${data.phrase.working - 1} other captions already say<br><strong>“working from home.”</strong></div><p class="a3-note">You’d be in good company.</p></div>
+      <p>They say a thousand readers will see a thousand Hamlets. Show a thousand people the same cartoon, though, and plenty of them will laugh at the same spot. In our data, the largest theme drew about 40% of a contest’s captions on average. Many people found the same joke, and then each of them wrote their own line. Don’t let the company scare you off. A popular theme made little difference to any one entry’s chances.</p>
+      <p>So how far should that line wander before it’s funny? Every cartoon has its own temper. Some only ask you to play along with the picture. Others seem to reward an extra half step, and by our word-based measure that half step comes early, about a third of the way from familiar to original. In about six contests out of ten, the best average rating belonged to one of the three most familiar groups. Only six of the 376 contests saved it for the three most original.</p>
+      <p>Will that get you into the magazine? We can’t promise. We studied readers’ ratings, and <i>The New Yorker</i>’s editors pick the finalists. After two million captions, we still can’t tell you whether yours is funny. Sorry.</p>
+      <p>But one writer did send in “Yep, he’s still working from home,” one of the most familiar lines in the whole pile. It placed <strong>48th out of 7,580</strong>.</p>
+      <p>Next time you meet a cartoon without a caption, take your time. Look at the people on the sofa, then at the car hanging over the living room. The artist has already told half the joke.</p>
+      <p class="a3-last">How would<br>you finish it?</p>
       <div class="a3-ending-actions"><button data-end="Keep it">Keep it <span>↗</span></button><a href="#your-turn" data-end="Try another version">Try another version <span>↗</span></a></div><p class="a3-last-status" aria-live="polite"></p>
     </div>`;
 

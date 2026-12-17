@@ -37,13 +37,13 @@
       <figcaption>${band} <a href="#method-compare">How we compared contests</a></figcaption>
     </figure>
     <div class="story-column">
-      <p>The third group edges out the first by <strong>less than one percentile point</strong>. Then the average falls more than five points by the time we reach the most original captions.</p>
-      <p>So should you take a familiar line and give it a twist? That depends on the drawing.</p>
+      <p>The third group edges out the first by <strong>less than one percentile point</strong>. Then the average falls more than five points by the time we reach the most original captions. Stand out if you like, but try not to wander off.</p>
+      <p>So should you take a familiar line and give it a twist? Annoyingly, that depends on the drawing.</p>
     </div>
     <section class="explorer" id="cartoon-shapes">
       <div class="story-column">
         <h3>One average, five shapes</h3>
-        <p>We drew a curve for each cartoon. In ${examples[0].family.length} contests, ratings tended to fall as captions grew more original. In another ${svd.inverted}, they rose first. And in just one, they climbed all the way through the range we studied.</p>
+        <p>We were hoping for one winning recipe. We drew a curve for each cartoon and got five. In ${examples[0].family.length} contests, ratings tended to fall as captions grew more original. In another ${svd.inverted}, they rose first. And in just one, they climbed all the way through the range we studied.</p>
       </div>
       <div class="shape-note">Choose a shape to see the cartoon and read three real entries.</div>
       <div class="shape-selector" role="group" aria-label="Explore a fitted curve"></div>
@@ -62,7 +62,7 @@
         <div id="peak-chart"></div>
         <figcaption>Fitted peak, by originality percentile. Half of the peaks fell between roughly the 23rd and 38th percentiles.</figcaption>
       </figure>
-      <p>The typical peak came about a third of the way along. And the climb was tiny. From the 10th percentile of originality to the peak, the median gain was <strong>${peaks.rise.toFixed(2)} rating percentile points</strong>. From there to the 90th, the median drop was <strong>${peaks.fall.toFixed(2)} points</strong>.</p>
+      <p>The typical peak came about a third of the way along. And the climb was tiny. From the 10th percentile of originality to the peak, the median gain was <strong>${peaks.rise.toFixed(2)} rating percentile points</strong>. From there to the 90th, the median drop was <strong>${peaks.fall.toFixed(2)} points</strong>. We wouldn’t rewrite a good joke for half a point.</p>
     </div>
     <div class="story-column" id="embedding-endnote">
       <h3>Does the sweet spot hold up?</h3>
@@ -75,7 +75,7 @@
       <figcaption>Same rating scale and contest weighting. The methods can score slightly different sets of entries. ${band}</figcaption>
     </figure>
     <div class="story-column">
-      <p>With sentence embeddings, the early rise disappears from the average. Just <strong>${peaks.both} of the ${svd.inverted}</strong> cartoons with an upside-down U keep that shape. Both measures put the most original group last on average.</p>
+      <p>With sentence embeddings, the early rise disappears from the average. Just <strong>${peaks.both} of the ${svd.inverted}</strong> cartoons with an upside-down U keep that shape. So don’t build your strategy around a sweet spot. The drop at the far end is the safer tip, because both measures put the most original group last on average.</p>
       <details><summary>Why did the freezer joke move?</summary>
         <blockquote>“${safe(data.lift_freezer[1].caption)}”</blockquote>
         <p>When we compressed the word patterns, “little” carried a lot of weight. Our closest match was “${safe(freezer.svd.match)}” That put the freezer line near the ${freezer.svd.rank}th percentile of originality.</p>

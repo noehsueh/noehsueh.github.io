@@ -184,8 +184,7 @@ h1 em{font-weight:430}
 .topic-row:is(:hover,[aria-pressed=true]) { background: var(--soft); }
 .topic-row[aria-pressed=true] > :first-child { text-decoration: underline; text-underline-offset: 2px; }
 .topic-total { font-weight: 650; }
-.show-favorites .topic-total { color: var(--blue); }
-.topic-track { grid-column: 1/-1; height: 9px; background: #c7c8c3; }
+.show-favorites .topic-total { color: var(--blue); }.topic-track { grid-column: 1/-1; height: 9px; background: #c7c8c3; }
 .topic-track > span {
   display: block;
   height: 100%;
@@ -194,12 +193,15 @@ h1 em{font-weight:430}
   transform-origin: left;
 }
 .show-favorites .topic-track > span { transform: scaleX(1); }
+.show-remote .remote .topic-track { background: var(--orange); }
+.show-remote .remote .topic-total { color: var(--orange); }
 #topic-example { display: block; color: var(--blue); font: italic 500 1em/1.25 var(--serif); }
 #all-captions { min-height: 28svh; }
 #theme-odds { padding-bottom: 3rem; }
 #act1 :is(#topic-distribution, #topic-shares, #theme-odds) { scroll-margin-top: 1rem; }
 @media (prefers-reduced-motion: no-preference) {
   .topic-track > span { transition: transform .55s ease; }
+  .topic-track { transition: background-color .45s ease; }
 }
 @media (max-width: 740px), (max-width: 950px) and (orientation: portrait) {
   #phrase-plot { margin-block: 8px; }
