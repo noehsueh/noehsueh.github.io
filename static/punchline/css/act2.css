@@ -1,0 +1,187 @@
+/* The two contests and their themes */
+#ideas { --a2-seam: #a6a298; }
+
+#ideas :where(h2, h3, h4, p, figure, blockquote, dl, dd) { margin: 0; }
+#ideas [id] { scroll-margin-top: 5.5rem; }
+#ideas :where(.a2-wide, .a2-scene) {
+  width: min(1100px, calc(100% - 48px));
+  margin-inline: auto;
+}
+#ideas .a2-kicker {
+  font: 600 .71rem/1.3 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+#ideas header > .a2-kicker { color: var(--red); }
+#ideas .a2-kicker span {
+  display: inline-block;
+  vertical-align: middle;
+  width: 1.8rem;
+  margin-inline: .45em;
+  border-bottom: 1px solid;
+}
+#ideas .a2-reading {
+  width: min(600px, calc(100% - 48px));
+  margin: clamp(3rem, 7vw, 6rem) auto 1.8rem;
+  font: 400 clamp(1.18rem, 2.35vw, 1.42rem)/1.52 var(--serif);
+}
+#ideas .a2-section-start { margin-top: clamp(5rem, 11vw, 9rem); }
+#ideas .a2-reading p + p, #ideas .a2-step p + p { margin-top: 1em; }
+#ideas .a2-reading h3, #ideas .a2-park h3 {
+  font: 600 clamp(2.45rem, 6vw, 4.8rem)/.98 var(--serif);
+  letter-spacing: -.05em;
+  margin-bottom: .45em;
+}
+#ideas a {
+  color: var(--blue);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .2em;
+}
+#ideas .a2-scene {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: start;
+  column-gap: clamp(1rem, 5vw, 4rem);
+  margin-block: 2rem clamp(2rem, 4vw, 4rem);
+}
+#ideas .a2-sticky {
+  position: sticky;
+  z-index: 2;
+  top: max(5rem, min(22vh, calc((100vh - 22rem) / 2)));
+  background: var(--paper);
+  border-block: 1px solid var(--ink);
+  padding-block: clamp(.8rem, 2.5vw, 1.5rem);
+}
+#ideas .a2-step {
+  min-height: clamp(350px, 56vh, 590px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  font: 400 clamp(1.13rem, 2vw, 1.36rem)/1.48 var(--serif);
+  padding-block: 1.5rem;
+}
+#ideas .a2-step blockquote {
+  border-left: 2px solid var(--blue);
+  padding-left: .7em;
+  margin-block: .65em;
+}
+#ideas details { font: 400 .84rem/1.5 var(--sans); }
+#ideas details summary { cursor: pointer; color: var(--blue); }
+#ideas details ol { padding-inline-start: 1.55em; }
+
+#ideas .a2-chart-head { padding: .2rem 0 .6rem; }
+#ideas .a2-chart-head :where(h3, h4) {
+  font: 600 clamp(1.45rem, 3vw, 2.55rem)/1 var(--serif);
+  letter-spacing: -.035em;
+  margin-top: .28em;
+}
+#ideas .a2-chart-head > p:last-child:not(.a2-kicker) {
+  margin-top: .6em;
+  font: 400 1rem/1.45 var(--sans);
+}
+#ideas :where(svg, canvas) { display: block; width: 100%; height: auto; }
+#ideas svg text { font: 12px var(--mono); fill: var(--ink); }
+#ideas svg .a2-plot-bold { font-weight: 700; }
+#ideas svg .a2-blue { fill: var(--blue); }
+#ideas svg .a2-orange { fill: var(--orange); }
+#ideas svg .a2-dot-neutral { fill: #9c988e; }
+#ideas svg .a2-dot-dim { fill: #d6d2c9; }
+#ideas svg .a2-bar-neutral { fill: #bcb9b0; }
+#ideas svg .a2-topic-entry { fill: var(--paper); stroke: var(--blue); stroke-width: 1.15; }
+#ideas svg .a2-rule { stroke: var(--ink); stroke-width: 1; }
+#ideas svg .a2-grid { stroke: #b5b0a5; stroke-width: .8; }
+#ideas svg .a2-average { stroke: var(--ink); stroke-width: 1.8; }
+#ideas svg .a2-swarm-point { opacity: .64; }
+#ideas svg .a2-callout { stroke: var(--paper); stroke-width: 1.6; }
+#ideas svg .a2-faded { opacity: .26; }
+#ideas .a2-chart-caption,
+#ideas figcaption { font: 400 .85rem/1.4 var(--sans); }
+#ideas .a2-chart-caption { margin-top: .6rem; }
+#ideas .a2-buttons { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 .55rem; }
+#ideas button {
+  font: 600 .86rem/1.3 var(--sans);
+  color: var(--ink);
+  background: var(--paper);
+  padding: .58rem .8rem;
+  min-height: 44px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  cursor: pointer;
+}
+#ideas button:hover, #ideas button[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--blue);
+  border-color: var(--blue);
+}
+#ideas button:focus-visible, #ideas summary:focus-visible, #ideas a:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+#ideas .a2-park {
+  max-width: 870px;
+  margin-top: clamp(4rem, 9vw, 8rem);
+  border-block: 1px solid var(--ink);
+  padding-block: 1.25rem;
+  display: grid;
+  grid-template-columns: .8fr 1fr;
+  gap: 1.25rem 2.1rem;
+  align-items: center;
+}
+#ideas .a2-park h3 { margin: .23em auto .18em; }
+#ideas .a2-park header > p:last-child { font: 400 1.19rem/1.45 var(--serif); }
+#ideas .a2-cartoon img { width: 100%; height: auto; display: block; }
+#ideas .a2-cartoon figcaption { color: #5c5952; margin-top: .45rem; }
+#ideas .a2-park-cards, #ideas .a2-park [data-a2-chart], #ideas .a2-park-caption { grid-column: 1/-1; }
+#ideas .a2-park-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+#ideas .a2-park-cards button {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: .8em;
+  text-align: left;
+  font: 400 1.16rem/1.3 var(--serif);
+  padding: .8rem;
+}
+#ideas .a2-park-cards strong, #ideas .a2-park-caption { font: 600 .77rem/1.4 var(--mono); }
+#ideas .a2-park [data-a2-chart] { width: 100%; max-width: 700px; margin-inline: auto; }
+
+#ideas .a2-topic-plots { display: grid; grid-template-columns: 1fr 1fr; column-gap: .4rem; margin-top: .6rem; }
+#ideas .a2-topic-label {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 2.7rem;
+  margin-bottom: .25rem;
+}
+#ideas .a2-topic-label img {
+  display: block;
+  width: clamp(42px, 8vw, 78px);
+  height: 2.7rem;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+#ideas .a2-legend { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font: 400 .75rem var(--sans); padding: .4rem 0; }
+#ideas .a2-chip { display: inline-block; vertical-align: -.05em; width: .73rem; height: .73rem; background: var(--blue); }
+#ideas .a2-chip-outline { background: var(--paper); border: 1px solid var(--blue); }
+@media (max-width: 720px) {
+  #ideas :where(.a2-wide, .a2-scene, .a2-reading) { width: calc(100% - 32px); }
+  #ideas .a2-scene { display: block; }
+  #ideas .a2-sticky { top: 3.8rem; padding-block: .6rem; }
+  #ideas .a2-step { min-height: 48svh; padding: 1.4rem .4rem; justify-content: flex-start; }
+  #ideas .a2-step:last-child { min-height: 42svh; }
+  #ideas .a2-chart-head :where(h3, h4) { font-size: clamp(1.32rem, 5.1vw, 1.8rem); }
+  #ideas svg text { font-size: 16px; }
+  #ideas .a2-topic-plots svg text { font-size: 15px; }
+  #ideas .a2-cartoon { grid-column: 1/-1; }
+  #ideas .a2-park > header { grid-column: 1/-1; }
+  #ideas .a2-park-cards { grid-template-columns: 1fr; }
+  #ideas .a2-park-cards button { flex-direction: row; align-items: center; }
+  #ideas .a2-park-cards strong { flex: 0 0 5.4rem; text-align: right; }
+}
+#ideas .odds{border-block:1px solid;padding:1.25em 0;margin-block:1.3em}
+.odds-row{margin-top:1rem;font:500 1rem/1.45 var(--sans);color:var(--blue)}
+.odds-row:last-child{color:var(--orange)}
+.odds-row b{float:right;font-variant-numeric:tabular-nums}
+.odds-row i{display:block;background:currentColor;height:.85rem;margin:.35rem 0}
+.odds-row small{color:var(--ink)}
+@media(prefers-reduced-motion:no-preference){.odds-row i{transition:width .55s ease}}

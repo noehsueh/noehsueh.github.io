@@ -1,0 +1,47 @@
+/* Moving cartoons, and the nut and baseball that fly out of them into the charts. */
+.motion-video{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:var(--motion-ratio);opacity:0;pointer-events:none;filter:grayscale(1) contrast(1.12) brightness(1.025);mix-blend-mode:multiply}
+.motion-video.on{opacity:1}
+img.motion-hidden{opacity:0}
+:is(.drawing,#ideas .a2-cartoon,#act3 .a3-cartoon,#act3 .motion-frame) .motion-toggle{border:0;padding:0;min-height:0;position:absolute;right:0;top:var(--motion-bottom,100%);margin-top:-32px;width:32px;height:32px;z-index:2;display:grid;place-items:center;border-radius:50%;color:#555;background:#fffc}
+:is(.drawing,#ideas .a2-cartoon,#act3 .a3-cartoon,#act3 .motion-frame) .motion-toggle:hover{color:var(--red);background:#fffc}
+.motion-flyer{position:fixed;left:0;top:0;width:60px;height:60px;margin:-30px 0 0 -30px;z-index:80;pointer-events:none;overflow:visible;will-change:transform;filter:drop-shadow(0 5px 4px #0003)}
+.motion-fx{position:fixed;inset:0;width:100%;height:100%;z-index:79;pointer-events:none}
+.motion-mark{position:fixed;left:0;top:0;z-index:3;pointer-events:none;color:var(--red);font:600 30px/1 Caveat,cursive;white-space:nowrap;transition:opacity .25s}
+.motion-mark i{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border:3px solid;border-radius:50%}
+.motion-mark b{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:currentColor}
+.motion-mark i::after{content:"";position:absolute;inset:-2px;border:2px solid;border-radius:50%;animation:motion-ring 1.8s ease-out infinite}
+.motion-mark span{position:absolute;left:12px;top:12px;padding:2px 7px 3px;background:var(--paper);border-radius:3px}
+.motion-mark.flip span{left:auto;right:12px}
+@keyframes motion-ring{from{transform:scale(1);opacity:1}to{transform:scale(3.4);opacity:0}}
+@media print{.motion-video,.motion-toggle,.motion-flyer,.motion-fx{position:fixed;inset:0;width:100%;height:100%;z-index:79;pointer-events:none}
+.motion-mark{display:none}img.motion-hidden{opacity:1}}
+:is(.drawing,#ideas .a2-cartoon,#act3 .a3-cartoon,#act3 .motion-frame) .motion-toggle svg{width:12px;height:14px}
+#ideas .a2-park-cards .motion-ball{width:20px;height:20px;flex:none;vertical-align:-5px;margin-right:7px;transition:transform .25s}
+#ideas .a2-park-cards button:hover .motion-ball{transform:translateY(-3px) rotate(40deg) scale(1.15)}
+#ideas .a2-park-cards button[aria-pressed=true] .motion-ball{transform:scale(0)}
+#ideas .a2-park-cards .motion-ball{display:inline-block}
+#ideas .a2-park-cards strong{min-height:22px;line-height:22px}
+#ideas .a2-park-caption{visibility:hidden;opacity:0;transform:translateY(6px);transition:opacity .5s .5s,transform .5s .5s,visibility 0s .5s}
+#ideas .a2-park-caption.shown{visibility:visible;opacity:1;transform:none}
+@media print{#ideas .a2-park-caption{visibility:visible;opacity:1}}
+
+/* Act III */
+#act3 .a3-cartoon .motion-video,.motion-frame .motion-video{height:auto}
+.motion-frame{position:relative;display:block;width:min(100%,420px);margin:0 auto}
+.motion-frame img{display:block;width:100%!important}
+#act3 .a3-marker{animation:motion-run 1.5s cubic-bezier(.3,.1,.2,1) both}
+#act3 .a3-marker span{animation:motion-fade .4s 1.2s both}
+#act3 .a3-track-dot{animation:motion-run 1.4s cubic-bezier(.3,.1,.2,1) both}
+@keyframes motion-run{from{left:0}}
+@keyframes motion-fade{from{opacity:0}}
+
+/* Charts that build up as the reader reaches them */
+#ideas .a2-grow{transform-box:fill-box;transform-origin:bottom;animation:motion-grow .8s cubic-bezier(.2,.8,.3,1) both}
+@keyframes motion-grow{from{transform:scaleY(0)}}
+@media(prefers-reduced-motion:reduce){#ideas .a2-grow,#act3 .a3-marker,#act3 .a3-marker span,#act3 .a3-track-dot{animation:none}}
+
+.motion-ball-flyer{z-index:95}
+#ideas .a2-park-cards button[aria-pressed=true]:not([data-flying]) .motion-ball{transform:none}
+#ideas .a2-park-cards strong small{margin-left:.8em;font:500 .72rem var(--sans);opacity:.75}
+@media(max-width:720px){#ideas .a2-park-cards strong small{display:block;margin:0}}
+@media(prefers-reduced-motion:reduce){#ideas .a2-park-cards strong small{display:none}}

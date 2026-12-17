@@ -1,0 +1,138 @@
+/* Act III */
+#act3 h3 { font-family: var(--display); font-weight: 450; }
+#act3 button:focus-visible, #act3 a:focus-visible, #act3 textarea:focus-visible, #act3 input:focus-visible, #act3 summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+#act3 a { color: inherit; text-decoration-color: var(--blue); text-underline-offset: .17em; }
+#act3 p { margin: 0 0 1.25em; }
+#act3 strong { font-weight: 700; }
+#act3 .a3-kicker, #act3 .a3-mini-label, #act3 figcaption, #act3 .a3-field-label, #act3 .a3-privacy { font-family: var(--mono); text-transform: uppercase; letter-spacing: .11em; font-size: .68rem; line-height: 1.5; font-weight: 700; }
+#act3 .a3-kicker { color: var(--red); font-family: var(--sans); margin-bottom: 1.5rem; }
+#act3 .a3-kicker span { color: #bbb; margin: 0 .35rem; }
+#act3 h2 { font-family: var(--display); font-weight: 450; letter-spacing: -.045em; line-height: .98; margin: 0 0 .5em; font-size: clamp(3.2rem, 7vw, 6.8rem); }
+#act3 h2 em { color: var(--blue); font-weight: 400; }
+#act3 .a3-chapter { max-width: 1120px; margin: auto; padding: clamp(6rem, 12vw, 11rem) 24px 0; text-align: center; }
+#act3 .a3-lead { max-width: 540px; margin: 0 auto 3rem; font: 1.15rem/1.5 var(--sans); }
+#act3 .a3-cartoon { max-width: 720px; margin: 0 auto; }
+#act3 .a3-cartoon img { display: block; width: 100%; height: auto; }
+#act3 .a3-inline-cartoon { display: block; width: 75%; margin: 1.5rem auto; }
+#act3 .a3-ending-cartoon { width: min(100%, 420px); }
+#act3 .a3-cartoon figcaption { color: #565651; text-align: right; margin-top: .75rem; font-size: .6rem; }
+#act3 .a3-text { max-width: 680px; margin: auto; padding: 5.5rem 24px 0; font: 1.15rem/1.7 var(--sans); }
+#act3 .a3-text h2 { font-size: clamp(3rem, 6vw, 5.3rem); }
+#act3 .a3-question { font-size: 1.3rem; font-weight: 700; margin-bottom: 1.25rem; }
+#act3 .a3-pick-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: .75rem; }
+#act3 .a3-pick { min-height: 135px; background: transparent; border: 1px solid #a9a9a2; text-align: left; padding: 1.25rem; display: flex; align-items: flex-start; gap: 1rem; line-height: 1.45; transition: background .2s, border .2s; }
+#act3 .a3-pick > span:first-child, #act3 .a3-rank-letter { color: var(--blue); font: 700 .75rem/1.5 var(--mono); }
+#act3 .a3-pick:hover, #act3 .a3-pick[aria-pressed="true"] { background: var(--soft); border-color: var(--blue); }
+#act3 .a3-link { background: none; border: none; padding: 1rem 0; font: 700 .76rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--blue); }
+#act3 .a3-vote-result { border-top: 1px solid #252525; padding-top: 1.5rem; margin-top: 1rem; }
+#act3 .a3-board { height: 78px; border-bottom: 2px solid #222; position: relative; margin-top: 2.8rem; }
+#act3 .a3-board-shade { position: absolute; top: 0; bottom: 0; width: 10%; background: var(--soft); }
+#act3 .a3-board-shade.first { left: 0; } #act3 .a3-board-shade.last { right: 0; }
+#act3 .a3-marker { position: absolute; bottom: 0; transform: translateX(-50%); }
+#act3 .a3-marker i { display: block; width: 12px; height: 12px; background: var(--blue); border-radius: 50%; transform: translateY(50%); }
+#act3 .a3-marker span { position: absolute; bottom: 1.2rem; white-space: nowrap; left: -1rem; font: .78rem/1.4 var(--sans); }
+#act3 .a3-marker.end span { left: auto; right: -2.5rem; text-align: right; }
+#act3 .a3-marker small { display: block; color: #666; }
+#act3 .a3-axis { display: flex; justify-content: space-between; font: .68rem/1.5 var(--mono); margin-top: .6rem; }
+#act3 .a3-result-copy { margin-top: 2rem; }
+#act3 .a3-context { padding-top: 4rem; }
+#act3 .a3-date { color: var(--red); font: .7rem var(--mono); letter-spacing: .2em; border-top: 1px solid #111; padding: 1rem 0 1.8rem; }
+#act3 .a3-date strong { display: block; font: 500 clamp(4.5rem,12vw,8rem)/1 var(--serif); letter-spacing: -.06em; }
+#act3 blockquote { margin: 2.3rem 0; padding: 0 0 0 1.5rem; border-left: 3px solid var(--blue); font: italic clamp(1.4rem,2.8vw,2rem)/1.3 var(--serif); }
+#act3 .a3-fact-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; border-top: 1px solid #222; border-bottom: 1px solid #222; padding: 1.5rem 0; margin: 2rem 0; }
+#act3 .a3-fact-pair strong { display: block; color: var(--blue); font: 500 clamp(2rem,5vw,3.3rem)/1 var(--serif); }
+#act3 .a3-fact-pair strong small { font-size: .45em; color: #777; }
+#act3 .a3-fact-pair span { display: block; margin-top: .6rem; font: .75rem/1.5 var(--sans); }
+#act3 .a3-divider { text-align: center; color: var(--blue); font-size: 1.3rem; margin: 6rem 0 -1rem; }
+#act3 .a3-field-label { display: block; margin: 2.5rem 0 .5rem; }
+#act3 textarea { width: 100%; resize: vertical; border: 1px solid #888; background: transparent; padding: 1rem; color: inherit; font: 1rem/1.5 var(--sans); }
+#act3 .a3-guess { border: 0; padding: 0; margin: 2rem 0 1rem; }
+#act3 .a3-guess legend { font-weight: 700; font-size: 1rem; margin-bottom: .8rem; }
+#act3 .a3-guess label { display: block; margin: .4rem 0; font-size: .95rem; cursor: pointer; }
+#act3 .a3-guess input { accent-color: var(--blue); margin-right: .5rem; }
+#act3 .a3-privacy { color: #777; font-size: .62rem; }
+#act3 .a3-example { margin-top: 2rem; border-top: 1px solid #333; border-bottom: 1px solid #333; }
+#act3 .a3-example summary { list-style: none; cursor: pointer; padding: 1rem 0; color: var(--blue); font: 700 .74rem/1.5 var(--mono); text-transform: uppercase; }
+#act3 .a3-example summary::-webkit-details-marker { display: none; }
+#act3 .a3-example summary span { float: right; }
+#act3 .a3-example p { font-size: 1rem; }
+#act3 .a3-hist svg { width: 100%; height: auto; display: block; overflow: visible; }
+#act3 .a3-game { max-width: 1040px; margin: 9rem auto 0; padding: 0 24px; }
+#act3 .a3-game-intro { max-width: 700px; margin-bottom: 3.5rem; }
+#act3 .a3-game-intro > p, #act3 .a3-game-inner { font: 1.05rem/1.65 var(--sans); }
+#act3 .a3-game-inner { border-top: 1px solid #222; padding-top: 1.75rem; }
+#act3 .a3-game-head h3 { display: inline; font: 500 clamp(1.7rem,3vw,2.4rem)/1.15 var(--serif); }
+#act3 .a3-game-head p { color: #555; font-size: .9rem; margin: .7rem 0 1.5rem 2.3rem; }
+#act3 .a3-step-no { color: var(--blue); font: 700 .75rem var(--mono); display: inline-block; margin-right: 1rem; }
+#act3 .a3-rank-list { padding: 0; margin: 0; list-style: none; border-top: 1px solid #aaa; }
+#act3 .a3-rank-list li { display: grid; grid-template-columns: 2rem 1.5rem 1fr auto; align-items: center; gap: .65rem; border-bottom: 1px solid #ccc; padding: 1rem .25rem; }
+#act3 .a3-rank-number { font: .72rem var(--mono); color: #777; }
+#act3 .a3-rank-text { font-family: var(--serif); font-size: 1.1rem; line-height: 1.35; }
+#act3 .a3-rank-buttons { display: flex; gap: .2rem; }
+#act3 .a3-rank-buttons button, #act3 .a3-audience button { border: 1px solid #aaa; background: transparent; width: 2.25rem; height: 2.25rem; }
+#act3 .a3-rank-buttons button:hover:not(:disabled), #act3 .a3-audience button:hover, #act3 .a3-audience button[aria-pressed="true"] { color: white; background: var(--blue); border-color: var(--blue); }
+#act3 .a3-rank-buttons button:disabled { opacity: .3; cursor: default; }
+#act3 .a3-second { margin-top: 3.5rem; }
+#act3 .a3-audience { display: flex; gap: .5rem; }
+#act3 .a3-audience button { font: 700 .8rem var(--mono); }
+#act3 .a3-d-guess { margin-top: 2rem; }
+#act3 .a3-action, #act3 .a3-ending-actions button, #act3 .a3-ending-actions a { display: inline-flex; justify-content: space-between; align-items: center; gap: 2rem; background: var(--blue); color: white; padding: 1rem 1.25rem; border: 1px solid var(--blue); text-decoration: none; text-transform: uppercase; letter-spacing: .05em; font: 700 .72rem/1.2 var(--mono); }
+#act3 .a3-action:hover, #act3 .a3-ending-actions button:hover { background: var(--red); }
+#act3 .a3-game-result { margin-top: 2.5rem; border-top: 1px solid #222; padding-top: 2rem; }
+#act3 .a3-results-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 2.5rem; margin-bottom: 2.5rem; }
+#act3 .a3-your-order { color: var(--blue); margin: .8rem 0 !important; font: 700 1.2rem var(--mono); }
+#act3 .a3-results-grid p { font-size: .9rem; }
+#act3 .a3-final-list { margin-top: .8rem; }
+#act3 .a3-final-list li { grid-template-columns: 2rem 1.5rem 1fr; }
+#act3 .a3-final-list small { display: block; margin-top: .3rem; color: #666; font: .7rem var(--sans); }
+#act3 .a3-ending { margin: 9rem auto 0; padding: 6rem 24px; background: var(--paper); border-block: 3px double var(--rule); text-align: center; }
+#act3 .a3-ending h2 { max-width: 850px; margin: 0 auto 2rem; }
+#act3 .a3-ending > p { max-width: 600px; margin-left: auto; margin-right: auto; font: 1.1rem/1.7 var(--sans); }
+#act3 .a3-ending-card { background: var(--paper); border: 1px solid #aaa; max-width: 570px; margin: 3rem auto; padding: 2rem; }
+#act3 .a3-your-line { font: italic 1.2rem/1.4 var(--serif); overflow-wrap: anywhere; }
+#act3 .a3-warning { padding: 1.25rem; border: 1px solid #aaa; font: .95rem/1.5 var(--sans); }
+#act3 .a3-note { margin: .75rem 0 0; color: #565651; font: .65rem/1.4 var(--mono); }
+#act3 .a3-ending .a3-last { font: italic clamp(2rem,5vw,3.5rem)/1.2 var(--serif); margin: 2rem auto; }
+#act3 .a3-ending-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; }
+#act3 .a3-ending-actions a { background: transparent; color: var(--blue); }
+#act3 .a3-ending-actions a:hover { background: white; }
+#act3 .a3-last-status { font-size: .8rem !important; min-height: 1.5em; margin-top: 1rem; }
+@media (max-width: 600px) {
+  #act3 .a3-chapter { padding-top: 5rem; }
+  #act3 .a3-text { padding-top: 4rem; font-size: 1.03rem; }
+  #act3 .a3-pick-grid { grid-template-columns: 1fr; }
+  #act3 .a3-pick { min-height: 90px; }
+  #act3 .a3-results-grid { grid-template-columns: 1fr; gap: 1rem; }
+  #act3 .a3-game { margin-top: 6rem; }
+  #act3 .a3-rank-list li { grid-template-columns: 1.5rem 1rem 1fr auto; gap: .4rem; }
+  #act3 .a3-rank-text { font-size: .98rem; }
+  #act3 .a3-rank-buttons button { width: 2rem; }
+  #act3 .a3-ending { margin-top: 6rem; }
+}
+#act3 .a3-four-chart { margin: 2.5rem 0; padding: 1.5rem 0; border-top: 1px solid #bbb; border-bottom: 1px solid #bbb; }
+#act3 .a3-four-track { display: grid; grid-template-columns: 1.5rem 1fr 5rem; gap: .6rem; align-items: center; margin: .65rem 0; font: .7rem var(--mono); }
+#act3 .a3-four-track > div { position: relative; height: 1.1rem; border-bottom: 1px solid #aaa; }
+#act3 .a3-track-zone { position: absolute; inset: 0 auto 0 0; width: 10%; background: var(--soft); }
+#act3 .a3-track-dot { position: absolute; bottom: -5px; width: 10px; height: 10px; border-radius: 50%; transform: translateX(-50%); }
+#act3 .a3-track-dot.familiar, #act3 .a3-four-key i.familiar { background: var(--blue); }
+#act3 .a3-track-dot.original, #act3 .a3-four-key i.original { background: var(--orange); }
+#act3 .a3-four-track small { text-align: right; }
+#act3 .a3-four-key { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; color: #555; font: .65rem var(--sans); }
+#act3 .a3-four-key i { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; margin-right: .25rem; }
+
+#act3 .a3-text > p:not(.a3-privacy, .a3-question), #act3 .a3-context > p { font: 400 clamp(1.18rem,2.35vw,1.42rem)/1.52 var(--serif); }
+#act3 .a3-rank-list [data-key="D"] { border-color: var(--ink); }
+#act3 #a3-rank-list li:has([data-key="D"]) .a3-rank-letter { background: #f8e7a1; color: var(--ink); text-align: center; }
+
+/* The reader's guess, next to how each quarter really did */
+#act3 .a3-quarter-result { border-top: 1px solid #222; padding-top: 1.2rem; margin: 1.6rem 0 1.4rem; }
+#act3 .a3-quarter { display: grid; grid-template-columns: 11.5rem 1fr 3.4rem; gap: .8rem; align-items: center; margin: .55rem 0; font: .88rem/1.3 var(--sans); opacity: .55; }
+#act3 .a3-quarter.picked { opacity: 1; font-weight: 700; }
+#act3 .a3-quarter i { display: block; height: .8rem; background: var(--soft); }
+#act3 .a3-quarter b { display: block; height: 100%; background: #a8a9a6; }
+#act3 .a3-quarter b.familiar { background: var(--blue); }
+#act3 .a3-quarter b.original { background: var(--orange); }
+#act3 .a3-quarter strong { text-align: right; font: 700 .82rem var(--mono); }
+#act3 .a3-quarter-result p { margin: 1rem 0 0; font: .95rem/1.55 var(--sans); }
+#act3 .a3-moral { font: 500 clamp(1.3rem,2.4vw,1.75rem)/1.35 var(--serif); border-left: 3px solid var(--red); padding-left: 1.1rem; }
+@media (max-width: 600px) { #act3 .a3-quarter { grid-template-columns: 8.2rem 1fr 3.1rem; gap: .5rem; font-size: .8rem; } }

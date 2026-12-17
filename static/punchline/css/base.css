@@ -1,0 +1,83 @@
+/* Shared fonts, colors, reset, masthead, FAQ and footer. */
+@font-face{font-family:"Bodoni Moda";src:url(../assets/fonts/bodoni-moda-latin-standard-normal.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Bodoni Moda";src:url(../assets/fonts/bodoni-moda-latin-standard-italic.woff2) format("woff2");font-style:italic;font-weight:400 900;font-display:swap}
+@font-face{font-family:"Libre Caslon Text";src:url(../assets/fonts/libre-caslon-text-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Libre Caslon Text";src:url(../assets/fonts/libre-caslon-text-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Libre Caslon Text";src:url(../assets/fonts/libre-caslon-text-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:DM;src:url(../assets/fonts/dm-sans-latin-wght-normal.woff2);font-weight:100 1000;font-display:swap}
+@font-face{font-family:Caveat;src:url(../assets/fonts/caveat-latin-600-normal.woff2);font-weight:600;font-display:swap}
+
+:root{color-scheme:light;--ink:#141414;--paper:#fff;--blue:#294761;--orange:#9e462c;--soft:#edf0f1;--red:#b12024;--rule:#888;--sans:DM,Arial,sans-serif;--serif:"TNY Adobe Caslon Pro","Adobe Caslon Pro","Libre Caslon Text",Georgia,serif;--display:"Irvin Heading Pro","Irvin Heading","Bodoni Moda",Georgia,serif;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;--mast:70px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--mast) + 18px)}
+body{margin:0;color:var(--ink);background:var(--paper);font-family:var(--serif);font-size:20px;line-height:1.5}
+[hidden]{display:none!important}
+img{max-width:100%;height:auto}
+a{color:var(--blue);text-underline-offset:.16em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;padding:0}
+:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+::selection{background:#f7dcdc;color:var(--ink)}
+.skip{position:fixed;top:-8em;left:2em;background:white;z-index:101}
+.skip:focus{top:1em}
+
+/* Cartoons: grayscale print with a grain that fades toward the edges. */
+:is(.drawing,#ideas .a2-cartoon,#act3 .a3-cartoon){position:relative}
+:is(.drawing,#ideas .a2-cartoon,#act3 .a3-cartoon)::after{content:"";position:absolute;inset:0;pointer-events:none;background:url(../assets/images/paper-grain.png) repeat;mask-image:radial-gradient(ellipse at center,#000 45%,transparent 74%);opacity:.48;mix-blend-mode:multiply}
+:is(.drawing,#ideas .a2-cartoon,#act3) img{filter:grayscale(1) contrast(1.12) brightness(1.025);mix-blend-mode:multiply}
+
+/* Masthead */
+.mast{height:var(--mast);background:var(--paper);position:sticky;top:0;z-index:90;border-bottom:1px solid var(--ink);font:600 15px var(--sans)}
+.headrow{width:min(92%,1480px);height:100%;margin:auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.mast a,footer a{text-decoration:none;color:inherit}
+.logo{grid-column:2;grid-row:1;display:flex;align-items:center;gap:9px;font:580 clamp(26px,3vw,40px)/1 var(--display);letter-spacing:.085em;text-transform:uppercase}
+.logo img{display:none}
+.headrow nav{grid-column:3;grid-row:1;display:flex;gap:clamp(18px,2vw,32px);justify-self:end;align-items:center}
+.headrow nav a,#contents{font:650 12px/1.3 var(--sans);letter-spacing:.09em;text-transform:uppercase}
+.headrow nav a{position:relative}
+.headrow nav a.active{color:var(--red);font-weight:750}
+.headrow nav a.active:after{content:'';position:absolute;left:-3%;right:-3%;height:1px;bottom:-5px;background:currentColor}
+#contents{grid-column:1;grid-row:1;justify-self:start;display:flex;flex-direction:row-reverse;align-items:center;gap:12px;min-height:44px}
+#contents:hover,.mast a:hover{color:var(--red)}
+#reading{height:2px;width:100%;transform-origin:left;transform:scaleX(0);background:var(--red)}
+#index{position:absolute;left:max(4%,(100% - 1480px)/2);top:100%;width:min(390px,94%);padding:12px 24px;border:1px solid;background:var(--paper);box-shadow:0 8px 20px #0001}
+#index>a,#index>div{display:flex;align-items:baseline;padding:18px 0;gap:10px}
+#index>a{font:550 21px var(--serif);border-bottom:1px solid #c5c4be}
+#index b{color:var(--blue);font:600 14px var(--mono);min-width:28px}
+#index>div{justify-content:space-between}
+
+/* FAQ and footer */
+#faq{max-width:850px;width:90%;margin:110px auto 90px;font:400 17px/1.65 var(--sans)}
+#faq h2{font:450 48px/1.05 var(--display);letter-spacing:-.05em;margin:76px 0 24px;text-wrap:balance}
+#faq details{border-block-start:1px solid #999}
+#faq summary{font:560 24px/1.2 var(--serif);cursor:pointer;padding:23px 35px 19px 0;position:relative;list-style:none}
+#faq summary:hover{color:var(--blue)}
+#faq summary::-webkit-details-marker{display:none}
+#faq summary:after{content:'+';position:absolute;right:5px;color:var(--blue)}
+#faq details[open] summary:after{content:'−'}
+#faq .table-wrap,#faq math[display=block]{overflow-x:auto;margin:20px 0;max-width:100%}
+#faq table{border-collapse:collapse;width:100%;font-size:15px}
+#faq th,#faq td{border-bottom:1px solid #ccc;text-align:left;padding:10px}
+#faq code{font:14px var(--mono);overflow-wrap:anywhere}
+footer{padding:30px 5%;border-top:1px solid;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font:550 15px var(--sans)}
+footer a{color:var(--blue)}
+
+@media(max-width:900px){
+  :root{--mast:60px}
+  .headrow{width:93%}
+}
+@media(max-width:740px),(max-width:950px) and (orientation:portrait){
+  :root{--mast:54px}
+  .headrow{display:flex;justify-content:space-between;width:90%}
+  .headrow nav{display:none}
+  #contents{flex-direction:row;gap:8px;font-size:11px}
+  #index{left:auto;right:3%}
+  .logo{font-size:clamp(19px,6vw,28px);gap:6px}
+  .logo img{display:block;width:auto;height:20px}
+  #faq summary{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-iteration-count:1!important}}
+@media(forced-colors:active){:is(.drawing,#ideas .a2-cartoon,#act3 .a3-cartoon)::after{display:none}}
+footer .credits{flex-basis:100%;font:450 13px/1.6 var(--sans);color:#555}
+footer .credits p{margin:0 0 4px}
+footer .credits a{text-decoration:underline;text-underline-offset:.16em}
