@@ -6,3 +6,19 @@
     background-color: unset;
 }
 
+
+/* Publications page */
+.paper details {
+    margin-inline-start: 24px;
+    padding-inline-start: 16px;
+    border-inline-start: 2px solid var(--tertiary);
+}
+
+.paper summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.paper details p {
+    margin: 8px 0 0;
+}

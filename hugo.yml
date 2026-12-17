@@ -14,6 +14,8 @@ menu:
     - identifier: about
       name: About Me
       url : /aboutme
+    - name: Publications
+      url: /publications
     - name: Archive
       url:  /archives
     - name: Posts
