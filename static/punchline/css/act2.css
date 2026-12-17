@@ -3,7 +3,7 @@
 
 #ideas :where(h2, h3, h4, p, figure, blockquote, dl, dd) { margin: 0; }
 #ideas [id] { scroll-margin-top: 5.5rem; }
-#ideas :where(.a2-wide, .a2-scene) {
+#ideas .a2-wide {
   width: min(1100px, calc(100% - 48px));
   margin-inline: auto;
 }
@@ -26,7 +26,6 @@
   font: 400 clamp(1.18rem, 2.35vw, 1.42rem)/1.52 var(--serif);
 }
 #ideas .a2-section-start { margin-top: clamp(5rem, 11vw, 9rem); }
-#ideas .a2-reading p + p, #ideas .a2-step p + p { margin-top: 1em; }
 #ideas .a2-reading h3, #ideas .a2-park h3 {
   font: 600 clamp(2.45rem, 6vw, 4.8rem)/.98 var(--serif);
   letter-spacing: -.05em;
@@ -37,48 +36,10 @@
   text-decoration-thickness: 1px;
   text-underline-offset: .2em;
 }
-#ideas .a2-scene {
-  display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
-  align-items: start;
-  column-gap: clamp(1rem, 5vw, 4rem);
-  margin-block: 2rem clamp(2rem, 4vw, 4rem);
-}
-#ideas .a2-sticky {
-  position: sticky;
-  z-index: 2;
-  top: max(5rem, (100svh - 34rem) / 2);
-  background: var(--paper);
-  border-block: 1px solid var(--ink);
-  padding-block: clamp(.8rem, 2.5vw, 1.5rem);
-}
-#ideas .a2-step {
-  min-height: clamp(350px, 56vh, 590px);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  font: 400 clamp(1.13rem, 2vw, 1.36rem)/1.48 var(--serif);
-  padding-block: 1.5rem;
-}
-#ideas .a2-step blockquote {
-  border-left: 2px solid var(--blue);
-  padding-left: .7em;
-  margin-block: .65em;
-}
 #ideas details { font: 400 .84rem/1.5 var(--sans); }
 #ideas details summary { cursor: pointer; color: var(--blue); }
 #ideas details ol { padding-inline-start: 1.55em; }
 
-#ideas .a2-chart-head { padding: .2rem 0 .6rem; }
-#ideas .a2-chart-head :where(h3, h4) {
-  font: 600 clamp(1.45rem, 3vw, 2.55rem)/1 var(--serif);
-  letter-spacing: -.035em;
-  margin-top: .28em;
-}
-#ideas .a2-chart-head > p:last-child:not(.a2-kicker) {
-  margin-top: .6em;
-  font: 400 1rem/1.45 var(--sans);
-}
 #ideas :where(svg, canvas) { display: block; width: 100%; height: auto; }
 #ideas svg text { font: 12px var(--mono); fill: var(--ink); }
 #ideas svg .a2-plot-bold { font-weight: 700; }
@@ -144,48 +105,8 @@
 #ideas .a2-park-cards strong, #ideas .a2-park-caption { font: 600 .77rem/1.4 var(--mono); }
 #ideas .a2-park [data-a2-chart] { width: 100%; max-width: 700px; margin-inline: auto; }
 
-#ideas .topic-key, #ideas button.topic-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  font: 500 clamp(.8rem,1.2vw,1rem)/1.2 var(--sans);
-  font-variant-numeric: tabular-nums;
-  text-align: left;
-  padding: .35rem .3rem;
-}
-#ideas .topic-key { font-size: .76rem; color: #555; border-bottom: 1px solid var(--rule); }
-#ideas button.topic-row { width: 100%; border: none; min-height: 0; row-gap: .28rem; }
-#ideas button.topic-row:is(:hover,[aria-pressed=true]) { background: var(--soft); color: var(--ink); }
-#ideas .topic-row[aria-pressed=true] > span:first-child { text-decoration: underline; text-underline-offset: 2px; }
-#ideas :is(.topic-key,.topic-total) b { color: var(--blue); }
-#ideas :is(.topic-key,.topic-total) i { font-style: normal; }
-#ideas [data-a2-chart=topics]:not(.show-favorites) :is(.topic-key,.topic-total) :is(b,i) { display: none; }
-#ideas .topic-track { grid-column: 1/-1; height: .65rem; background: #c7c8c3; transform-origin: left; }
-#ideas .topic-track span { display:block; height:100%; transform:scaleX(0); transform-origin:left; background: var(--blue); }
-#ideas .show-favorites .topic-track span { transform:scaleX(1); }
-#ideas .topic-example { min-height: 3.3em; margin: .6rem .3rem 0; font: italic 500 clamp(1rem,1.6vw,1.28rem)/1.2 var(--serif); color: var(--blue); }
-@media (prefers-reduced-motion:no-preference) {
-  #ideas .topic-track span { transition: transform .65s ease; }
-  #ideas .a2-in-view .topic-track { animation: topic-width .55s ease-out var(--delay) both; }
-  @keyframes topic-width { from {transform: scaleX(0)} }
-}
-@media (max-width:720px), (max-height:720px) {
-  #ideas button.topic-row { row-gap:.18rem; padding-block:.24rem; font-size: .78rem; }
-  #ideas .topic-track { height:.42rem; }
-  #ideas .topic-example { font-size:.98rem; min-height:3.6em; }
-  #ideas .a2-chart-head { padding:0; }
-  #ideas .a2-sticky { padding-block:.55rem; }
-}
-@media (max-height:590px) {
-  #ideas .a2-sticky { position: static; }
-}
 @media (max-width: 720px) {
-  #ideas :where(.a2-wide, .a2-scene, .a2-reading) { width: calc(100% - 32px); }
-  #ideas .a2-scene { display: block; }
-  #ideas .a2-sticky { top: 3.8rem; padding-block: .6rem; }
-  #ideas .a2-step { min-height: 48svh; padding: 1.4rem .4rem; justify-content: flex-start; }
-  #ideas .a2-step:last-child { min-height: 42svh; }
-  #ideas .a2-chart-head :where(h3, h4) { font-size: clamp(1.32rem, 5.1vw, 1.8rem); }
+  #ideas :where(.a2-wide, .a2-reading) { width: calc(100% - 32px); }
   #ideas svg text { font-size: 16px; }
   #ideas .a2-cartoon { grid-column: 1/-1; }
   #ideas .a2-park > header { grid-column: 1/-1; }
@@ -193,10 +114,3 @@
   #ideas .a2-park-cards button { flex-direction: row; align-items: center; }
   #ideas .a2-park-cards strong { flex: 0 0 5.4rem; text-align: right; }
 }
-#ideas .odds{border-block:1px solid;padding:1.25em 0;margin-block:1.3em}
-.odds-row{margin-top:1rem;font:500 1rem/1.45 var(--sans);color:var(--blue)}
-.odds-row:last-child{color:var(--orange)}
-.odds-row b{float:right;font-variant-numeric:tabular-nums}
-.odds-row i{display:block;background:currentColor;height:.85rem;margin:.35rem 0}
-.odds-row small{color:var(--ink)}
-@media(prefers-reduced-motion:no-preference){.odds-row i{transition:width .55s ease}}

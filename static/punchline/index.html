@@ -9,23 +9,23 @@
 <link rel="icon" href="assets/images/mark.svg">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/bodoni-moda-latin-standard-normal.woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css?v=948fa37e">
-<link rel="stylesheet" href="css/act1.css?v=b2a6b2ea">
-<link rel="stylesheet" href="css/act2.css?v=d74b3c9e">
+<link rel="stylesheet" href="css/act1.css?v=ea97dbd4">
+<link rel="stylesheet" href="css/act2.css?v=54a3f343">
 <link rel="stylesheet" href="css/shapes.css?v=825b0814">
 <link rel="stylesheet" href="css/act3.css?v=28b958c1">
 <link rel="stylesheet" href="css/motion.css?v=d2b856b3">
 </head>
 <body>
-<a class="skip" href="#act1">Skip to the story</a>
+<a class="skip" href="#introduction">Skip to the story</a>
 <header class="mast">
   <div class="headrow">
     <a class="logo" href="#your-turn"><img width="38" height="36" src="assets/images/mark.svg" alt="">Punchline</a>
-    <nav aria-label="Chapters"><a href="#your-turn">Act I</a><a href="#hide-the-votes">Act II</a><a href="#act3">Act III</a></nav>
+    <nav aria-label="Chapters"><a href="#act1">Act I</a><a href="#hide-the-votes">Act II</a><a href="#act3">Act III</a></nav>
     <button id="contents" aria-expanded="false" aria-controls="index"><span>Contents</span><svg width="23" height="18" viewBox="0 0 23 18" aria-hidden="true"><path d="M1 3h21M1 9h21M1 15h21" stroke="currentColor" stroke-width="1.8"/></svg></button>
   </div>
   <div id="reading"></div>
   <div id="index" hidden>
-    <a href="#your-turn"><b>I</b>The first thing you thought of</a>
+    <a href="#act1"><b>I</b>The first thing you thought of</a>
     <a href="#hide-the-votes"><b>II</b>How original is original enough?</a>
     <a href="#act3"><b>III</b>Back on the sofa</a>
     <div><a href="#faq">FAQ</a><a href="#methods-appendix">Methods</a><a href="#data-and-code">Data &amp; code</a></div>
@@ -37,7 +37,7 @@
     <div class="titleblock">
       <p class="eyebrow">Humor &amp; Cartoons</p>
       <h1>Someone<br>Already Wrote<br><em>Your Joke.</em></h1>
-      <p class="deck">Should you send it in anyway?</p>
+      <p class="deck" id="introduction" tabindex="-1">Each week, <i>The New Yorker</i> publishes a cartoon without a caption. Readers write their own lines and rate other entries on a three-point scale from “not funny” to “funny.” We followed more than two million captions across 376 contests to see which ideas people kept coming back to and which jokes made readers laugh.</p>
     </div>
     <div class="studio">
       <div class="drawing">
@@ -65,9 +65,8 @@
   </div>
   <a class="continue" href="#act1"><svg viewBox="0 0 24 32" width="20" height="26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2v26M3 19l9 10 9-10"/></svg>Scroll to read</a>
 </section>
-<dialog id="caption-warning" aria-labelledby="warning-title" aria-describedby="warning-context">
-  <p id="warning-context">One entrant wrote “Yep, he’s still working from home.”</p>
-  <h2 id="warning-title">We found <strong data-others>969</strong> other captions with the phrase “working from home.”</h2>
+<dialog id="caption-warning" aria-labelledby="warning-title">
+  <h2 id="warning-title">What did everyone else write?</h2>
   <form method="dialog" class="choices">
     <button value="continue" autofocus>Continue</button>
   </form>
@@ -77,7 +76,10 @@
   <div class="opening">
     <figure id="phrase-paper">
       <div class="plothead"><span id="phrase-mode">Exact phrase matches</span><span id="phrase-unit">1 dot = 1 caption</span></div>
-      <canvas id="phrase-grid" role="img" aria-label="Of 7,580 entries, 970 use working from home."></canvas>
+      <div id="phrase-plot">
+        <canvas id="phrase-grid" role="img" aria-label="Of 7,580 entries, 970 use working from home."></canvas>
+        <div id="topic-chart" role="group" aria-label="Living-room topics" inert></div>
+      </div>
       <figcaption>
         <span id="phrase-caption"><strong id="count">970</strong> of 7,580 captions <span id="extra" hidden>+72 “works from home”</span></span>
         <div id="space-controls" hidden>
@@ -85,65 +87,93 @@
           <span id="vector-quote" aria-live="polite"></span>
           <button type="button" aria-label="Next caption">→</button>
         </div>
-        <span id="angle-caption" hidden>Cosine similarity compares the directions of two caption vectors.</span>
+        <span id="full-grid-caption" hidden></span>
+        <span id="topic-caption" hidden aria-live="polite">
+          <span id="topic-example"></span>
+        </span>
+        <span id="concentration-caption" hidden></span>
       </figcaption>
     </figure>
     <div class="passages">
       <div id="decision">
-        <p>Every week, <i>The New Yorker</i> runs a cartoon without a caption. Thousands of people send in a line, and readers vote on which ones are funny.</p>
-        <blockquote><strong data-working>970</strong> of the 7,580 entries used the phrase “working from home.”</blockquote>
-        <p>Imagine yours was one of those entries. That leaves <span data-others>969</span> others with the same phrase.</p>
+        <p>Say your caption was about working from home. How many other people had the same idea? An exact search for “working from home” finds 970 of the 7,580 entries for this cartoon.</p>
       </div>
       <div id="what-did-the-count-miss">
-        <h3>What if we change one word?</h3>
-        <blockquote>“Matt <em>works from home</em> twice a week.”</blockquote>
-        <p>Our first search missed this line. Count “works from home” too, and the next <strong>72 dots</strong> turn rust. That’s <strong>1,042 captions</strong> for just two ways of saying it.</p>
+        <p>An exact search misses small changes in wording. Add “works from home” and 72 more captions light up.</p>
       </div>
       <div class="embedding-step" id="caption-space">
-        <h3>How many ideas did people come up with?</h3>
-        <p>What if two people tell the same joke without using the same phrase? Follow <strong>five blue dots</strong> and <strong>ten gray ones</strong> out of the grid. Each is still one caption.</p>
-        <p>We’ve arranged them in three groups to illustrate the idea. The arrow from the center of the floor to a caption is its <strong>vector</strong>. Pick a dot to read the line, or drag to rotate the view.</p>
+        <h3>What are the main ideas?</h3>
+        <p>We could keep adding phrases by hand, but we’d have to guess what to look for in every cartoon. Instead, we turn each caption into a <strong>vector</strong>, a list of numbers a model can compare.</p>
+        <p>We first treat “work from home,” “works from home” and “working from home” as the same feature. Then <strong>TF–IDF</strong> gives each caption one number for each word or word pair, with more weight for distinctive terms. That makes <span id="term-count">5,505</span> numbers per caption, far too many to draw.</p>
+        <p><strong>Non-negative matrix factorization</strong> (NMF) finds groups of terms that tend to appear in the same captions. We ask it for six groups. Each group becomes an axis that measures how strongly a caption uses those terms. Here are three of those axes, named after their top words.</p>
+        <p>A and B lie on the same axis. “Yep” takes up part of A’s weight, so its arrow is shorter, but it points the same way. The freezer joke shares almost nothing with these groups and stays near the corner.</p>
+        <p>Pick a dot to read one of the examples, or drag to rotate the illustration.</p>
+        <p class="space-note">Distances use a square-root scale, so small weights stay visible. We can also map captions with sentence embeddings. <a href="#embedding-endnote">See the MiniLM comparison.</a></p>
       </div>
+      <div class="embedding-step" id="all-captions">
+        <p>Now add every caption. A caption built on one group of terms lines up along that group’s axis. One that mixes ideas, like <i id="mixed-caption">“He loves working at home …”</i>, sits between two axes. Captions about the other three groups score low on these axes and gather near the corner.</p>
+        <p>The color shows which of the six groups each caption uses most.</p>
+      </div>
+      <div class="embedding-step" id="topic-distribution">
+        <h3>From six topics to eight</h3>
+        <p>At each step, a caption goes into the group it scores highest on. We choose to split the largest group into three with a second NMF fit. For this cartoon, that’s the group about the room, garage and car.</p>
+        <p>Some groups are easy to read from their keywords. “Work from home” and “pandemic” suggest remote work. “Living room” points to jokes about the space itself, and “loves” shows up in jokes about enjoying the setup. Pick a bar to read an example. <a href="#topic-method">How we found the topics</a></p>
+      </div>
+      <div class="embedding-step" id="topic-shares">
+        <p>Switch to percentages and one idea stands out. The work-from-home topic alone accounts for 25.8% of the captions the model could group. For this cartoon, <strong>we do think similarly.</strong></p>
+      </div>
+      <div class="embedding-step" id="topic-concentration">
+        <h3>Does it happen with other cartoons?</h3>
+        <p>We repeat the analysis for each contest and use <strong>entropy</strong> to measure how evenly the captions are spread across its eight topics. We plot 1 minus normalized entropy, so higher values mean more captions are concentrated in a few topics.</p>
+        <p id="concentration-reading"></p>
+      </div>
+      <div class="embedding-step" id="theme-odds">
+        <h3>Do common ideas get more laughs?</h3>
+        <p>Back in the living room, we call the captions in the <strong>top tenth by reader rating</strong> audience favorites. Blue shows how many favorites each topic produced. The percentage beside each bar shows the share of that topic’s entries that made the cut.</p>
+        <p>Every topic produced favorites, and none accounted for more than half. In the largest topic, work from home, about 7% of entries made the cut. In the much smaller living-room topic, about 17% did. Picking the most popular idea doesn’t guarantee a crowd favorite.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="ideas" aria-label="Ballpark caption contest"></section>
+<section id="scoring">
+  <div class="chapter" id="hide-the-votes"><span>Act II</span><h2>How original is original enough?</h2></div>
+  <div class="opening">
+    <figure id="paper">
+      <div class="plothead"><span id="plot-mode">Comparing two captions</span><span id="plot-unit">Contest #776</span></div>
+      <canvas id="grid" role="img" aria-label="Measured angle between two caption vectors"></canvas>
+      <figcaption><span id="plot-note"></span></figcaption>
+    </figure>
+    <div class="passages">
       <div class="embedding-step" id="compare-directions">
         <h3>How close are two captions?</h3>
-        <p>Look at A and B. Their arrows almost overlap. Now choose C. How far does the second arrow swing away from A? The smaller the angle, the higher the <strong>cosine similarity</strong>.</p>
+        <p>Let’s start with the wording. To see whether originality relates to ratings, we’ll use caption vectors to measure how close two entries are.</p>
+        <p><strong>Cosine similarity</strong> is the cosine of the angle between two vectors. The smaller the angle, the higher the score. A and B point almost the same way. Choose C to compare a different caption with A.</p>
         <div class="embedding-choices">
           <div><b>A</b><span>“Yep, he’s still working from home.”</span></div>
           <button type="button" data-embedding-example="1" aria-pressed="true"><b>B</b><span>“He’s still working from home.”</span></button>
           <button type="button" data-embedding-example="2" aria-pressed="false"><b>C</b><span>“I hid the carburetor in the freezer, as a little joke to myself”</span></button>
         </div>
         <p id="embedding-note" aria-live="polite"></p>
-        <p>For the actual comparison, we used <strong>TF–IDF and truncated SVD</strong> from class. TF–IDF weights distinctive words and word pairs. SVD turns those weights into a 100-coordinate caption embedding. The two angles with A come from those embeddings. The rest of the scene is illustrative.</p>
-        <p class="space-note">We also use MiniLM sentence embeddings later to check how much the results depend on the representation. <a href="#method-embeddings">How TF–IDF and SVD work</a></p>
+        <p class="space-note">The angles are measured between the 100-coordinate vectors. Drag to rotate the illustration.</p>
       </div>
-    </div>
-  </div>
-</section>
-<section id="ideas" aria-label="The crowd’s ideas"></section>
-<section id="scoring">
-  <div class="chapter" id="hide-the-votes"><span>Act II</span><h2>How original is original enough?</h2></div>
-  <div class="opening">
-    <figure id="paper">
-      <div class="plothead"><span id="plot-mode">Caption similarity</span><span id="plot-unit">Contest #776</span></div>
-      <canvas id="grid" role="img" aria-label="Similarity of the other 7,540 scored captions to our example"></canvas>
-      <figcaption><span id="plot-note"></span></figcaption>
-    </figure>
-    <div class="passages">
       <div class="embedding-step" id="caption-similarity">
         <h3>Meet the neighbors</h3>
-        <p>Back on the sofa, how many captions are close to “Yep, he’s still working from home”?</p>
-        <p>Of the 7,580 entries, 7,541 had words we could use for this comparison. Each dot shows how closely another entry matches our example. The ten closest are blue.</p>
+        <p>Now compare “Yep, he’s still working from home” with every other caption we could represent as a vector. Each dot sits at its cosine similarity to that line. The <strong>ten other captions with the highest scores</strong> are its nearest neighbors, shown in blue.</p>
+        <p>We can do this for each of the <strong>7,541</strong> captions with usable vectors in this contest.</p>
         <details id="ten-matches"><summary>Read all ten matches</summary><ol></ol></details>
       </div>
       <div class="embedding-step" id="a2-examples">
         <h3>Same words, same joke?</h3>
-        <p>Try these two. Open each to see what the computer thought was close.</p>
+        <p>For each caption, average the cosine similarities of its ten nearest neighbors. The tick on each row marks that average. Open either example to read a couple of its matches.</p>
         <div id="sample-matches"></div>
         <p>The computer pairs the freezer joke with “Yo, Dollface. Put a little luster on that cluster.” They share the word <i>little</i>. Do they share a joke? We’ll come back to that.</p>
       </div>
       <div class="embedding-step" id="originality-score">
         <h3>How far from the crowd?</h3>
-        <p>The farther a caption sits from its ten nearest neighbors on average, the more original we call it. Our opening line sits closer to its neighbors than about <b>98%</b> of the entries we could score.</p>
+        <p>Subtract that average from 1 to get the <strong>originality score</strong>. A higher score means the caption sits farther from even its closest neighbors.</p>
+        <p class="score-equation"><small>Opening line · raw originality score</small><span id="originality-calculation"></span></p>
+        <p>Our opening line sits closer to its neighbors than about <b>98%</b> of the entries we could score.</p>
         <p>All the computer sees is text. An unexpected punchline, a typo and a sentence about the wrong cartoon can all look original.</p>
         <a class="embedding-method" href="#method-originality">How we scored originality</a>
       </div>
@@ -173,13 +203,13 @@
     <p>Cartoons © their artists and <i>The New Yorker</i>, animated here for a course project. Captions and ratings from the <a href="https://nextml.github.io/caption-contest-data/">Caption Contest dataset</a>.</p>
   </div>
 </footer>
-<script src="js/content.js?v=3704e0f7"></script>
+<script src="js/content.js?v=ebb018cf"></script>
 <script src="js/story.js?v=1e43f3a1"></script>
 <script src="js/motion.js?v=5a7e554c"></script>
 <script src="js/nav.js?v=6c17063f"></script>
-<script src="js/act1.js?v=329307e4"></script>
-<script src="js/caption-dots.js?v=9ebbca3c"></script>
-<script src="js/act2.js?v=475a66b6"></script>
+<script src="js/act1.js?v=81a1df5f"></script>
+<script src="js/caption-dots.js?v=3dba9037"></script>
+<script src="js/act2.js?v=25ba04c1"></script>
 <script src="js/shapes.js?v=c1e362c6"></script>
 <script src="js/act3.js?v=ab48c96e"></script>
 </body>

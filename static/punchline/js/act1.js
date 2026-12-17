@@ -6,7 +6,6 @@
   const suggestions = $('#suggestions');
   const options = all('#suggestions button');
   const warning = $('#caption-warning');
-  const {working} = window.Story.data.phrase;
 
   function showSuggestions(show) {
     suggestions.hidden = !show;
@@ -22,8 +21,6 @@
     };
   });
 
-  all('[data-others]').forEach(el => el.textContent = working - 1);
-  all('[data-working]').forEach(el => el.textContent = working);
   $('#write').onsubmit = event => {
     event.preventDefault();
     if (!input.value.trim()) {
