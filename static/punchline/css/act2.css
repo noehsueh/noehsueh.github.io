@@ -47,7 +47,7 @@
 #ideas .a2-sticky {
   position: sticky;
   z-index: 2;
-  top: max(5rem, min(22vh, calc((100vh - 22rem) / 2)));
+  top: max(5rem, (100svh - 34rem) / 2);
   background: var(--paper);
   border-block: 1px solid var(--ink);
   padding-block: clamp(.8rem, 2.5vw, 1.5rem);
@@ -87,7 +87,6 @@
 #ideas svg .a2-dot-neutral { fill: #9c988e; }
 #ideas svg .a2-dot-dim { fill: #d6d2c9; }
 #ideas svg .a2-bar-neutral { fill: #bcb9b0; }
-#ideas svg .a2-topic-entry { fill: var(--paper); stroke: var(--blue); stroke-width: 1.15; }
 #ideas svg .a2-rule { stroke: var(--ink); stroke-width: 1; }
 #ideas svg .a2-grid { stroke: #b5b0a5; stroke-width: .8; }
 #ideas svg .a2-average { stroke: var(--ink); stroke-width: 1.8; }
@@ -145,24 +144,41 @@
 #ideas .a2-park-cards strong, #ideas .a2-park-caption { font: 600 .77rem/1.4 var(--mono); }
 #ideas .a2-park [data-a2-chart] { width: 100%; max-width: 700px; margin-inline: auto; }
 
-#ideas .a2-topic-plots { display: grid; grid-template-columns: 1fr 1fr; column-gap: .4rem; margin-top: .6rem; }
-#ideas .a2-topic-label {
-  display: flex;
-  align-items: center;
-  gap: .45rem;
-  min-height: 2.7rem;
-  margin-bottom: .25rem;
+#ideas .topic-key, #ideas button.topic-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  font: 500 clamp(.8rem,1.2vw,1rem)/1.2 var(--sans);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  padding: .35rem .3rem;
 }
-#ideas .a2-topic-label img {
-  display: block;
-  width: clamp(42px, 8vw, 78px);
-  height: 2.7rem;
-  object-fit: contain;
-  mix-blend-mode: multiply;
+#ideas .topic-key { font-size: .76rem; color: #555; border-bottom: 1px solid var(--rule); }
+#ideas button.topic-row { width: 100%; border: none; min-height: 0; row-gap: .28rem; }
+#ideas button.topic-row:is(:hover,[aria-pressed=true]) { background: var(--soft); color: var(--ink); }
+#ideas .topic-row[aria-pressed=true] > span:first-child { text-decoration: underline; text-underline-offset: 2px; }
+#ideas :is(.topic-key,.topic-total) b { color: var(--blue); }
+#ideas :is(.topic-key,.topic-total) i { font-style: normal; }
+#ideas [data-a2-chart=topics]:not(.show-favorites) :is(.topic-key,.topic-total) :is(b,i) { display: none; }
+#ideas .topic-track { grid-column: 1/-1; height: .65rem; background: #c7c8c3; transform-origin: left; }
+#ideas .topic-track span { display:block; height:100%; transform:scaleX(0); transform-origin:left; background: var(--blue); }
+#ideas .show-favorites .topic-track span { transform:scaleX(1); }
+#ideas .topic-example { min-height: 3.3em; margin: .6rem .3rem 0; font: italic 500 clamp(1rem,1.6vw,1.28rem)/1.2 var(--serif); color: var(--blue); }
+@media (prefers-reduced-motion:no-preference) {
+  #ideas .topic-track span { transition: transform .65s ease; }
+  #ideas .a2-in-view .topic-track { animation: topic-width .55s ease-out var(--delay) both; }
+  @keyframes topic-width { from {transform: scaleX(0)} }
 }
-#ideas .a2-legend { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font: 400 .75rem var(--sans); padding: .4rem 0; }
-#ideas .a2-chip { display: inline-block; vertical-align: -.05em; width: .73rem; height: .73rem; background: var(--blue); }
-#ideas .a2-chip-outline { background: var(--paper); border: 1px solid var(--blue); }
+@media (max-width:720px), (max-height:720px) {
+  #ideas button.topic-row { row-gap:.18rem; padding-block:.24rem; font-size: .78rem; }
+  #ideas .topic-track { height:.42rem; }
+  #ideas .topic-example { font-size:.98rem; min-height:3.6em; }
+  #ideas .a2-chart-head { padding:0; }
+  #ideas .a2-sticky { padding-block:.55rem; }
+}
+@media (max-height:590px) {
+  #ideas .a2-sticky { position: static; }
+}
 @media (max-width: 720px) {
   #ideas :where(.a2-wide, .a2-scene, .a2-reading) { width: calc(100% - 32px); }
   #ideas .a2-scene { display: block; }
@@ -171,7 +187,6 @@
   #ideas .a2-step:last-child { min-height: 42svh; }
   #ideas .a2-chart-head :where(h3, h4) { font-size: clamp(1.32rem, 5.1vw, 1.8rem); }
   #ideas svg text { font-size: 16px; }
-  #ideas .a2-topic-plots svg text { font-size: 15px; }
   #ideas .a2-cartoon { grid-column: 1/-1; }
   #ideas .a2-park > header { grid-column: 1/-1; }
   #ideas .a2-park-cards { grid-template-columns: 1fr; }

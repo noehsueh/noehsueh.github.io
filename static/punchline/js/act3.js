@@ -129,13 +129,11 @@
   const captionField = root.querySelector('#a3-caption');
   const endingCaption = root.querySelector('.a3-your-line');
   const endingStatus = root.querySelector('.a3-last-status');
-  let ended = false;
   function syncDraft() {
     const line = draft.caption.trim();
     if (document.activeElement !== captionField) captionField.value = draft.caption;
     endingCaption.hidden = !line;
     endingCaption.textContent = line ? `“${line}”` : '';
-    if (draft.choice && !ended) endingStatus.textContent = `Your first instinct was “${draft.choice}.”`;
   }
   captionField.addEventListener('input', () => save('caption', captionField.value));
   onDraftChange(syncDraft);
@@ -187,7 +185,6 @@
     event.currentTarget.textContent = 'Audience ranking revealed';
   });
   root.querySelectorAll('[data-end]').forEach(el => el.addEventListener('click', () => {
-    ended = true;
     save('final-choice', el.dataset.end);
     if (el.dataset.end === 'Keep it') window.Story.motion.cheer();
     endingStatus.textContent = el.dataset.end === 'Keep it' ? 'Your caption is yours to keep.' : '';

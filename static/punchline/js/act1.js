@@ -1,36 +1,49 @@
-/* Cover and Act I: the reader's caption, the hint and the "send it anyway?" decision. */
+/* Draft a caption, then meet the story’s example. */
 (() => {
   const {$, all, draft, save, onDraftChange} = window.Story;
-
-  $('#hint').onclick = () => {
-    const hint = $('#hinttext');
-    hint.hidden = !hint.hidden;
-    $('#hint').setAttribute('aria-expanded', !hint.hidden);
-    $('#hint span').textContent = hint.hidden ? 'Give me a hint' : 'Hide hint';
-  };
-  $('#write').onsubmit = e => {
-    e.preventDefault();
-    $('#act1').scrollIntoView();
-  };
-
+  const input = $('#caption');
+  const toggle = $('#suggestions-toggle');
+  const suggestions = $('#suggestions');
+  const options = all('#suggestions button');
+  const warning = $('#caption-warning');
   const {working} = window.Story.data.phrase;
+
+  function showSuggestions(show) {
+    suggestions.hidden = !show;
+    toggle.setAttribute('aria-expanded', show);
+  }
+
+  toggle.onclick = () => showSuggestions(suggestions.hidden);
+  options.forEach(button => {
+    button.onclick = () => {
+      save('caption', button.textContent.trim());
+      input.focus({preventScroll: true});
+      showSuggestions(false);
+    };
+  });
+
   all('[data-others]').forEach(el => el.textContent = working - 1);
   all('[data-working]').forEach(el => el.textContent = working);
-  const choices = all('#decision .choices button');
+  $('#write').onsubmit = event => {
+    event.preventDefault();
+    if (!input.value.trim()) {
+      input.focus();
+      return;
+    }
+    warning.returnValue = '';
+    warning.showModal();
+  };
+  warning.addEventListener('close', () => {
+    if (warning.returnValue !== 'continue') return;
+    $('#act1-title').focus({preventScroll: true});
+    $('#act1').scrollIntoView();
+  });
   function sync() {
-    const line = draft.caption.trim();
-    if ($('#caption').value !== draft.caption) $('#caption').value = draft.caption;
-    $('#draft').hidden = !line;
-    $('#draft').textContent = '“' + line + '”';
-    $('#suppose').textContent = /\bworking\s+from\s+home\b/i.test(line)
-      ? 'You used a phrase a lot of people had in mind. Imagine this warning popping up as you submit.'
-      : (line ? 'Set your line aside for a moment. ' : '') + 'Suppose you wrote “working from home.” Just as you’re about to submit, a warning pops up.';
-    choices.forEach(b => b.setAttribute('aria-pressed', b.textContent === draft.choice));
-    $('#answer').textContent = draft.choice ? 'You chose “' + draft.choice + '.” We’ll come back to that.' : 'Just for this story. Nothing gets submitted.';
+    if (input.value !== draft.caption) input.value = draft.caption;
   }
-  $('#caption').oninput = e => save('caption', e.target.value);
-  choices.forEach(b => b.onclick = () => save('choice', b.textContent));
+
+  input.oninput = () => save('caption', input.value);
   onDraftChange(sync);
-  window.addEventListener('load', sync);  // Browsers may restore the input after the script runs.
+  window.addEventListener('load', sync);
   sync();
 })();

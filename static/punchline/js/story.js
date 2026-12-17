@@ -2,7 +2,7 @@
 window.Story = (() => {
   const prefix = 'punchline-';
   const read = key => { try { return localStorage.getItem(prefix + key) || ''; } catch { return ''; } };
-  const draft = {caption: read('caption'), choice: read('choice'), quarter: read('quarter')};
+  const draft = {caption: read('caption'), quarter: read('quarter')};
 
   // Update one field of the draft and tell every act to redraw.
   function save(key, value) {

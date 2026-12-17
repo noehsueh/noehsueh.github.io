@@ -5,7 +5,9 @@
   const { phraseBins, references, matches, originality, groups, favorites } = dotData;
   const phraseCanvas = $('#phrase-grid');
   const canvas = $('#grid');
-  const ctx = canvas.getContext('2d');
+  const scoringContext = canvas.getContext('2d');
+  const phraseContext = phraseCanvas.getContext('2d');
+  let ctx = scoringContext;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const css = getComputedStyle(canvas);
   const blue = css.getPropertyValue('--blue').trim();
@@ -19,7 +21,19 @@
   const matchScores = [neighbors.closest, ...lift_freezer.map(row => row.neighbors)];
   const seen = new Set(favorites);
   const ids = Array.from({length: phrase.total}, (_, i) => i);
-  const phraseOrder = [...ids].sort((a,b) => (Number(phraseBins[a]) || 3) - (Number(phraseBins[b]) || 3));
+  // Keep phrase runs contiguous. Spread the 15 examples within their own
+  // runs so the reader can follow individual dots as they leave the grid.
+  const phraseOrder = ['1','2','0'].flatMap(bin => {
+    const run = ids.filter(id => phraseBins[id] === bin);
+    const samples = dotData.spaceTopics.flatMap(topic => topic.captions)
+      .filter(dot => phraseBins[dot.id] === bin);
+    samples.forEach(({id}, i) => {
+      const from = run.indexOf(id);
+      const to = Math.floor(run.length * (i + .5) / samples.length);
+      [run[from], run[to]] = [run[to], id];
+    });
+    return run;
+  });
   const scoredIds = ids.filter(i => originality[i] !== null);
   const sorted = [...scoredIds].sort((a,b) => originality[a] - originality[b]);
   const columns = groups_776.size.map((_, n) => sorted.filter(i => +groups[i] === n));
@@ -34,10 +48,10 @@
 
   const stages = [
     ['decision', 'Exact phrases', '1 dot = 1 caption'],
-    ['what-did-the-count-miss', 'Exact phrases', '1 dot = 1 caption'],
+    ['what-did-the-count-miss', 'A closer look', '1 dot = 1 caption'],
     ['caption-space', 'Caption space', '3D illustration',
       'Fifteen examples grouped by hand. Select a dot or use the arrows to read its caption.'],
-    ['compare-directions', 'How SVD vectors compare', 'Angle to A',
+    ['compare-directions', 'Two caption vectors', 'Measured angle',
       'A smaller angle gives a higher similarity score.'],
     ['caption-similarity', 'Caption similarity', '7,540 other scored captions',
       'The <b>ten closest matches</b> to our opening line sit on the right.'],
@@ -49,23 +63,20 @@
       'Compare the <b>most familiar</b> and <em>most original</em> tenths.']
   ];
   const passages = stages.map(([id]) => document.getElementById(id));
-  const variants = [...document.querySelectorAll('.variants button')];
   const choices = [...document.querySelectorAll('[data-embedding-example]')];
   const betButtons = [...document.querySelectorAll('[data-bet]')];
-  let stage = 4;
-  let position = 4;
-  let phraseStage = -1;
-  let phraseFrame;
+  let stage = 0;
+  let position = 0;
   let selection = 1;
-  let selectedAngle = Math.acos(neighbors.similarities[examples[1]]);
-  let angle = selectedAngle;
+  const angles = examples.map(id => Math.acos(neighbors.similarities[id]));
+  let comparison = 0;
   let reveal = 0;
   let bet = '';
-  let manualPhrase;
   let layout;
   let animation;
   let lastTime;
   let displayed = -1;
+  let phraseDisplayed = -1;
   let wave = -1;
   let rippling;
 
@@ -73,9 +84,6 @@
     const [, title, unit, note] = stages[index];
     $('#plot-mode').textContent = title;
     $('#plot-unit').textContent = unit;
-    $('#plot-note').hidden = index === 2;
-    controls.hidden = index !== 2;
-    $('#paper').classList.toggle('exploring',index === 2);
     $('#plot-note').innerHTML = index === 7 && bet
       ? '<b>80 familiar</b> and <em>67 original</em> captions reached the top tenth.'
       : note;
@@ -89,17 +97,20 @@
     const density = Math.min(2, Math.max(1, devicePixelRatio));
     canvas.width = Math.round(w * density);
     canvas.height = Math.round(h * density);
-    ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
+    scoringContext.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
     const left = 14, right = w - 15;
     const baseline = h - 39;
     const similarityX = score => lerp(left, right, (score + .2) / 1.2);
     const originalX = score => lerp(left, right, score / .8);
-    const origin = {x: w * .14, y: h - 33};
-    const length = Math.min(w * .60, h - 65);
-    const end = radians => ({
-      x: origin.x + length * Math.cos(radians), y: origin.y - length * Math.sin(radians)
-    });
-    const count = Math.ceil(Math.sqrt(phrase.total * w / h));
+    // Choose the closest grid width that leaves room on the same row
+    // for the entire second phrase, before placing any caption.
+    const ideal = Math.sqrt(phrase.total * w / h);
+    let count = phrase.working;
+    for (let n = phrase.works; n <= phrase.working; n++) {
+      const start = phrase.working % n;
+      if (start >= 3 && start + phrase.works + 3 <= n &&
+          Math.abs(n - ideal) < Math.abs(count - ideal)) count = n;
+    }
     const dx = w / count, dy = h / Math.ceil(phrase.total / count);
     const groupWidth = w / 10;
     const across = Math.max(8, Math.round(Math.sqrt(758 * groupWidth * .81 / (h - 70))));
@@ -111,10 +122,13 @@
     const focus = [];
     const closest = new Set(matches[0]);
 
-    phraseOrder.forEach((i, rank) => {
-      grid[i] = {x: (rank % count + .5) * dx, y: (Math.floor(rank / count) + .5) * dy,
-        r: Math.min(dx, dy) * .36, color: ['#c6c7c1',blue,'#748da5'][+phraseBins[i]], opacity: 1};
+    phraseOrder.forEach((id, slot) => {
+      grid[id] = {x: (slot % count + .5) * dx, y: (Math.floor(slot / count) + .5) * dy,
+        r: Math.min(dx, dy) * .36};
     });
+    const first = grid[phraseOrder[phrase.working]];
+    const last = grid[phraseOrder[phrase.working + phrase.works - 1]];
+    const zoom = {x: (first.x + last.x) / 2, scale: w / ((phrase.works + 6) * dx)};
     ids.forEach(i => {
       const jitter = (i * 137 % 617) / 617;
       const y = 15 + jitter * (baseline - 28);
@@ -146,12 +160,11 @@
       const ordered = edge ? [...column].sort((a,b) => Number(seen.has(b)) - Number(seen.has(a))) : column;
       ordered.forEach((i,k) => { results[i] = stack(i,k,true); });
     });
-    layout = {w,h,left,right,baseline,similarityX,originalX,origin,length,end,rowY,
-      grid,cloud,distribution,stacks,results,focus};
+    layout = {w,h,left,right,baseline,similarityX,originalX,rowY,
+      grid,zoom,cloud,distribution,stacks,results,focus};
     phraseCanvas.width = canvas.width;
     phraseCanvas.height = canvas.height;
-    phraseCanvas.getContext('2d').setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
-    paintPhrase();
+    phraseContext.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
     paint();
   }
 
@@ -188,29 +201,28 @@
     ctx.restore();
   }
 
-  // Hand-placed examples. Only the next, two-vector view uses measured angles.
-  const themes = [
-    { name: 'Working from home', color: blue, center: [-.81,.63,.32], ids: [0,1,3,4] },
-    { name: 'A new level', color: '#376a55', center: [.17,1.01,-.54], ids: [0,1,2,3] },
-    { name: 'Freezer matches', color: orange, center: [.86,.23,.53], ids: [0,4,5,6] }
-  ];
+  // Two orthonormal axes in the scene. A, B and C stay in place as we
+  // highlight the two measured angles. Other positions are illustrative.
+  const defaultPitch = .34;
+  function direction(radians, length = 1) {
+    const theta = 2.48 - radians;
+    return [Math.cos(theta), Math.sin(theta)*Math.cos(defaultPitch), -Math.sin(theta)*Math.sin(defaultPitch)]
+      .map(v => v * length);
+  }
+  const centers = [direction(0),[.02,1.02,-.55],direction(angles[2])];
+  const topicColors = [blue, '#376a55', orange];
+  const themes = dotData.spaceTopics.map((topic, i) =>
+    ({...topic, color: topicColors[i], center: centers[i]}));
   const offsets = [[0,0,0],[-.17,.09,.12],[.12,.17,-.14],[.19,-.08,.06],[-.08,-.18,-.12]];
-  const spaceDots = themes.flatMap((theme,row) => {
-    const captions = [row ? lift_freezer[row-1].caption : neighbors.anchor,
-      ...theme.ids.map(k => matchScores[row][k].caption)];
-    const indices = [references[row], ...theme.ids.map(k => matches[row][k])];
-    return offsets.map((offset,j) => ({
-      id: indices[j], caption: captions[j], theme,
-      xyz: theme.center.map((v,k) => v + offset[k])
-    }));
-  });
+  const spaceDots = themes.flatMap(theme => theme.captions.map(({id,text}, j) => ({
+    id, caption: text, theme, xyz: id === examples[1] ? direction(angles[1], 1.15) : theme.center.map((v,k) => v + offsets[j][k])
+  })));
   let yaw = 0;
-  let pitch = .34;
+  let pitch = defaultPitch;
   let activeDot = 0;
   let vectorPosition = spaceDots[0].xyz;
   let projected = [];
   let pointer;
-  const illustratedIds = new Set(spaceDots.map(dot => dot.id));
   const controls = $('#space-controls');
 
   function showCaption(index) {
@@ -224,12 +236,12 @@
   controls.querySelectorAll('button').forEach((button,i) => {
     button.addEventListener('click', () => showCaption(activeDot + (i ? 1 : -1)));
   });
-  canvas.addEventListener('pointerdown',event => {
-    if (stage !== 2 || !event.isPrimary) return;
+  phraseCanvas.addEventListener('pointerdown',event => {
+    if (![2,3].includes(stage) || !event.isPrimary) return;
     pointer = {x:event.clientX, y:event.clientY, yaw, pitch, moved:false};
-    canvas.setPointerCapture(event.pointerId);
+    phraseCanvas.setPointerCapture(event.pointerId);
   });
-  canvas.addEventListener('pointermove',event => {
+  phraseCanvas.addEventListener('pointermove',event => {
     if (!pointer || !event.isPrimary) return;
     const dx = event.clientX - pointer.x;
     const dy = event.clientY - pointer.y;
@@ -239,10 +251,10 @@
     pitch = Math.max(.12,Math.min(.75,pointer.pitch + dy * .005));
     paint();
   });
-  canvas.addEventListener('pointerup',event => {
+  phraseCanvas.addEventListener('pointerup',event => {
     if (!pointer || !event.isPrimary) return;
     if (!pointer.moved && stage === 2) {
-      const rect = canvas.getBoundingClientRect();
+      const rect = phraseCanvas.getBoundingClientRect();
       let best = 19, index = -1;
       projected.forEach(({x,y},i) => {
         const distance = Math.hypot(event.clientX-rect.left-x,event.clientY-rect.top-y);
@@ -252,12 +264,12 @@
     }
     pointer = null;
   });
-  canvas.addEventListener('pointercancel', () => { pointer = null; });
+  phraseCanvas.addEventListener('pointercancel', () => { pointer = null; });
 
-  function drawSpace(enter, fold) {
-    const {w,h,grid,origin,end} = layout;
-    const turn = yaw - .85 * (1-enter) + .32 * fold;
-    const scale = Math.min(w * .34,(h - 30) * .50);
+  function drawSpace(enter, focus) {
+    const {w,h,grid} = layout;
+    const turn = yaw - .65 * (1-enter);
+    const scale = Math.min(w * .36,(h - 30) * .50) * (1 + .12 * focus);
     function project([x,y,z]) {
       const side = x*Math.cos(turn) - z*Math.sin(turn);
       const depth = x*Math.sin(turn) + z*Math.cos(turn);
@@ -267,13 +279,11 @@
         depth:perspective};
     }
     const zero = project([0,0,0]);
-    const fade = 1-fold;
-    const start = {x:lerp(zero.x,origin.x,fold),y:lerp(zero.y,origin.y,fold)};
     function gridLine(a,b,color) {
       const u=project(a), v=project(b);
       line(u.x,u.y,v.x,v.y,color);
     }
-    layer(enter * fade, () => {
+    layer(enter, () => {
       for(let i=-5;i<=5;i++) {
         const d=i*.2;
         const color=i === 0 ? '#959691' : '#d9d9d2';
@@ -285,36 +295,30 @@
     projected = spaceDots.map((dot,i) => {
       const dest = project(dot.xyz);
       const source = grid[dot.id];
-      const point = {x:lerp(source.x,dest.x,enter),y:lerp(source.y,dest.y,enter),depth:dest.depth,i};
-      const fixed = dot.id === examples[0];
-      if (fixed || dot.id === examples[selection]) {
-        const target = end(fixed ? 0 : angle);
-        point.x = lerp(point.x,target.x,fold);
-        point.y = lerp(point.y,target.y,fold);
-      }
-      return point;
+      return {x:lerp(source.x,dest.x,enter),y:lerp(source.y,dest.y,enter),depth:dest.depth,i};
     });
-    const active = spaceDots[activeDot];
-    const selected = vectorPosition === active.xyz ? projected[activeDot] : project(vectorPosition);
-    layer(enter * fade, () => {
-      const [x,,z] = vectorPosition;
-      const foot = project([x,0,z]);
+    function vector(xyz, tip, color) {
+      const foot = project([xyz[0],0,xyz[2]]);
       ctx.setLineDash([3,4]);
-      line(foot.x,foot.y,selected.x,selected.y,active.theme.color);
+      line(foot.x,foot.y,tip.x,tip.y,color);
       ctx.setLineDash([]);
-      circle(foot.x,foot.y,2.2,active.theme.color);
-      line(start.x,start.y,selected.x,selected.y,active.theme.color,2.4);
-      arrowhead(selected.x,selected.y,Math.atan2(selected.y-start.y,selected.x-start.x),active.theme.color);
-      circle(start.x,start.y,4,ink);
+      circle(foot.x,foot.y,2.2,color);
+      line(zero.x,zero.y,tip.x,tip.y,color,2.3);
+      arrowhead(tip.x,tip.y,Math.atan2(tip.y-zero.y,tip.x-zero.x),color);
+      circle(zero.x,zero.y,4,ink);
+    }
+    layer(enter * (1-focus), () => {
+      const tip = vectorPosition === spaceDots[activeDot].xyz ? projected[activeDot] : project(vectorPosition);
+      vector(vectorPosition,tip,spaceDots[activeDot].theme.color);
     });
     for (const point of [...projected].sort((a,b) => a.depth-b.depth)) {
       const {i,x,y,depth} = point;
       const {theme,id} = spaceDots[i];
-      const r = lerp(grid[id].r,Math.min(6,h*.022)*depth,enter);
-      layer(fade, () => {
-        circle(x,y,r+enter*1.1,paper);
+      const r = lerp(grid[id].r+2,Math.min(6,h*.022)*depth,enter);
+      layer(1 - .72 * focus, () => {
+        circle(x,y,r+1.1,paper);
         circle(x,y,r,theme.color);
-        if (i === activeDot) {
+        if (i === activeDot && focus === 0) {
           ctx.strokeStyle = theme.color;
           ctx.lineWidth = 1.5;
           ctx.beginPath();
@@ -323,14 +327,15 @@
         }
       });
     }
-    layer(ease((enter-.45)/.55)*fade, () => {
+    layer(ease((enter-.45)/.55)*(1-focus), () => {
       const font = '650 ' + (w<410?11:14) + 'px DM, sans-serif';
       ctx.font=font;
       const placed = [];
       themes.forEach((theme,j) => {
         const points=projected.slice(j*5,j*5+5);
         const half=ctx.measureText(theme.name).width/2 + 4;
-        const x=Math.min(w-half, Math.max(half,points[0].x));
+        const offset = h < 240 ? Math.sign(points[0].x - w/2) * (j === 1 ? 0 : 32) : 0;
+        const x=Math.min(w-half, Math.max(half,points[0].x + offset));
         let y=Math.max(10,Math.min(...points.map(p=>p.y))-17);
         while(placed.some(p=>Math.abs(x-p.x)<half+p.half && Math.abs(y-p.y)<18)) y+=19;
         placed.push({x,y,half});
@@ -339,6 +344,50 @@
         text(theme.name,x,y,theme.color,'center',font);
       });
     });
+
+    // Project the sector and both vectors through the same camera as the dots.
+    function highlight(index, opacity) {
+      layer(focus * opacity, () => {
+        const angle = angles[index];
+        const color = index === 1 ? blue : orange;
+        const radius = index === 1 ? .79 : .43;
+        ctx.beginPath();
+        ctx.moveTo(zero.x,zero.y);
+        for (let i=0; i<=48; i++) {
+          const p = project(direction(angle * i/48, radius));
+          ctx.lineTo(p.x,p.y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = '#ecb44988';
+        ctx.fill();
+        ctx.strokeStyle = '#ba7500';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        const a = project(centers[0]);
+        const other = spaceDots.find(d => d.id === examples[index]).xyz;
+        const b = project(other);
+        vector(centers[0],a,ink);
+        vector(other,b,color);
+        circle(a.x,a.y,4,ink);
+        circle(b.x,b.y,4,color);
+        const mark = (point,dy,letter,c) => {
+          const x = Math.min(w-13,Math.max(13,point.x));
+          const y = Math.min(h-13,Math.max(13,point.y+dy));
+          line(point.x,point.y,x,y,c);
+          badge(x,y,letter,c);
+        };
+        mark(a,20,'A',ink);
+        mark(b,-20,index === 1 ? 'B' : 'C',color);
+        const mid = project(direction(angle/2,radius));
+        const x = Math.max(23,Math.min(w-23,mid.x + (index === 1 ? 28 : 0)));
+        const y = Math.max(13,mid.y - (index === 1 ? 14 : 17));
+        ctx.fillStyle=paper;
+        ctx.fillRect(x-21,y-11,42,22);
+        text(Math.round(angle*180/Math.PI)+'°',x,y,ink,'center','700 17px DM, sans-serif');
+      });
+    }
+    highlight(1,1-comparison);
+    highlight(2,comparison);
   }
 
   function arrowhead(x,y,radians,color) {
@@ -352,50 +401,6 @@
     ctx.lineTo(-20,-4);
     ctx.fill();
     ctx.restore();
-  }
-
-  function drawDirections(fold, exit) {
-    const {origin, length, end, w, similarityX, baseline} = layout;
-    const a = end(0), tip = end(angle);
-    const b = selection === 1 ? blue : orange;
-    const cosine = Math.cos(angle);
-    const x = lerp(tip.x, similarityX(cosine), exit);
-    const y = lerp(tip.y,layout.cloud[examples[selection]].y,exit);
-    const startX = lerp(origin.x, similarityX(0), exit);
-    const axisY = lerp(origin.y,baseline,exit);
-    layer(fold * (1 - exit), () => {
-      ctx.strokeStyle = '#c0c1bb';
-      ctx.beginPath();
-      ctx.arc(origin.x, origin.y, length, -Math.PI/2, 0);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(origin.x,origin.y);
-      ctx.arc(origin.x,origin.y,length * .32,-angle,0);
-      ctx.closePath();
-      ctx.fillStyle = selection === 1 ? '#dce1e1' : '#eedccf';
-      ctx.fill();
-      ctx.strokeStyle = b;
-      ctx.stroke();
-      line(origin.x,origin.y,x,y,b,2);
-      line(origin.x,origin.y,a.x,a.y,ink,2);
-      arrowhead(a.x,a.y,0,ink);
-      arrowhead(x,y,Math.atan2(y-origin.y,x-origin.x),b);
-      badge(a.x,a.y,'A',ink);
-      text('0',origin.x,origin.y + 19,muted,'center');
-      text('1',a.x,a.y + 19,muted,'center');
-      const labelX = w - 6;
-      text('SIMILARITY',labelX,15,ink,'right','600 10px monospace');
-      text(fmt(cosine),labelX,43,b,'right','550 32px "Bodoni Moda", serif');
-      text(Math.round(angle * 180 / Math.PI) + '° apart',labelX,66,ink,'right','500 13px DM, sans-serif');
-    });
-    layer(fold * (1 - exit), () => {
-      ctx.setLineDash([3,4]);
-      line(x,y,x,axisY,b,1.3);
-      ctx.setLineDash([]);
-      line(startX,axisY,x,axisY,b,4);
-      circle(x,axisY,4,b);
-    });
-    layer(fold * (1 - exit), () => badge(x,y,'ABC'[selection],b));
   }
 
   function axis(scale, ticks, first, last) {
@@ -464,31 +469,14 @@
     let lastColor;
     let lastAlpha;
     for (let i = 0; i < phrase.total; i++) {
-      if (move === 'gather' && illustratedIds.has(i)) continue;
       const start = from[i], finish = to[i];
       if (!start && !finish) continue;
       const a = start || finish, b = finish || start;
-      const t = move === 'project' && i === examples[selection]
-        ? ease(progress)
-        : ease((progress - (i * 17 % 97) / 97 * .14) / .86);
+      const t = ease((progress - (i * 17 % 97) / 97 * .14) / .86);
       const opacity = lerp(start ? a.opacity : 0,finish ? b.opacity : 0,t);
       if (opacity < .01) continue;
       let x = lerp(a.x,b.x,t);
       let y = lerp(a.y,b.y,t);
-      if (move === 'gather' && !finish) {
-        x = lerp(a.x,layout.w * .5,t * .29);
-        y = lerp(a.y,layout.h * .5,t * .29);
-      }
-      if (move === 'project') {
-        const index = examples.indexOf(i);
-        if (index === selection) {
-          const tip = layout.end(angle);
-          x = lerp(tip.x,b.x,t);
-          y = lerp(tip.y,b.y,t);
-        } else {
-          y = lerp(layout.baseline,b.y,t);
-        }
-      }
       if (move === 'collapse' && start) {
         const row = matchRows[i];
         const gather = ease(t * 2.5);
@@ -523,73 +511,108 @@
 
   const matchRows = new Int8Array(phrase.total);
   matches.forEach((row,j) => row.forEach(i => { matchRows[i] = j; }));
-  let phraseProgress = 0;
+  function zoomPoint(dot, progress) {
+    const {w,zoom} = layout;
+    const scale = lerp(1,zoom.scale,progress);
+    return {
+      x: dot.x * scale + (w/2 - zoom.x * zoom.scale) * progress,
+      y: dot.y * scale,
+      r: dot.r * scale
+    };
+  }
+
   function paintPhrase() {
-    if (!layout) return;
-    const ctx = phraseCanvas.getContext('2d');
     const {grid, w, h} = layout;
+    ctx = phraseContext;
     ctx.clearRect(0,0,w,h);
-    // Three contiguous batches keep the phrase toggle inexpensive on mobile.
-    const firstEnd = phrase.working;
-    const secondEnd = firstEnd + phrase.works;
-    function drawBatch(start, end, color) {
+    const frame = Math.min(3, Math.round(position));
+    if (frame !== phraseDisplayed) {
+      const [, title, unit] = stages[frame];
+      $('#phrase-mode').textContent = title;
+      $('#phrase-unit').textContent = unit;
+      $('#phrase-caption').hidden = frame > 1;
+      controls.hidden = frame !== 2;
+      $('#angle-caption').hidden = frame !== 3;
+      $('#phrase-paper').classList.toggle('exploring', frame >= 2);
+      phraseCanvas.setAttribute('aria-label', [
+        '970 of 7,580 entries contain working from home.',
+        'Zoomed view showing all 72 additional matches for works from home in rust.',
+        'Three groups of captions arranged by hand in 3D. Use the arrows below to read the captions.',
+        'The angle between two measured caption vectors. Choose a comparison to hear the angle and similarity.'
+      ][frame]);
+      phraseDisplayed = frame;
+    }
+    const progress = ease(position / .55) * (1 - ease((position-1)/.32));
+    const added = Math.round(phrase.works * clamp((position - .55) / .45));
+    const countText = (phrase.working + added).toLocaleString('en-US');
+    if ($('#count').textContent !== countText) $('#count').textContent = countText;
+    $('#extra').hidden = added < phrase.works;
+    const lift = ease((position-1.49)/.51);
+    const fade = 1 - ease((position-1.32)/.32);
+    const firstEnd = phrase.working, secondEnd = firstEnd + added;
+    function drawBatch(start, end, color, opacity) {
+      ctx.globalAlpha = fade * opacity;
       ctx.beginPath();
       ctx.fillStyle = color;
       for (let k = start; k < end; k++) {
-        const dot = grid[phraseOrder[k]];
-        let r = dot.r;
-        if (wave >= 0 && start === 0) {
-          const home = grid[references[0]];
-          const gap = Math.hypot(dot.x - home.x,dot.y - home.y) - wave * (w + 60);
-          r *= 1 + 1.1 * Math.exp(-gap * gap / 700);
-        }
-        ctx.moveTo(dot.x + r, dot.y);
-        ctx.arc(dot.x,dot.y,r,0,Math.PI * 2);
+        const {x,y,r} = zoomPoint(grid[phraseOrder[k]], progress);
+        if (x < -r || x > w+r || y < -r || y > h+r) continue;
+        const home = grid[references[0]];
+        const gap = Math.hypot(x - home.x, y - home.y) - wave * (w + 60);
+        const radius = wave >= 0 && start === 0 ? r * (1 + 1.1 * Math.exp(-gap * gap / 700)) : r;
+        ctx.moveTo(x + radius, y);
+        ctx.arc(x,y,radius,0,Math.PI * 2);
       }
       ctx.fill();
+      ctx.globalAlpha = 1;
     }
-    drawBatch(0,firstEnd,blue);
-    drawBatch(firstEnd,phrase.total,'#c6c7c1');
-    ctx.globalAlpha = ease(phraseProgress);
-    drawBatch(firstEnd,secondEnd,'#748da5');
-    ctx.globalAlpha = 1;
+    if (fade > 0) {
+      drawBatch(0,firstEnd,blue,1-.58*progress);
+      drawBatch(secondEnd,phrase.total,'#c6c7c1',lerp(1,.5,progress));
+      drawBatch(firstEnd,secondEnd,orange,1);
+    }
+    if (added && progress) {
+      const start = zoomPoint(grid[phraseOrder[firstEnd]],progress);
+      const end = zoomPoint(grid[phraseOrder[secondEnd-1]],progress);
+      const y = start.y + start.r + 4;
+      layer(progress, () => {
+        line(start.x,y,start.x,y+6,orange,1.5);
+        line(start.x,y+6,end.x,y+6,orange,1.5);
+        line(end.x,y,end.x,y+6,orange,1.5);
+        const center = Math.max(24,(start.x+end.x)/2);
+        ctx.fillStyle = paper;
+        ctx.fillRect(center-23,y+7,46,24);
+        text('+'+added,center,y+19,orange,'center','700 16px DM, sans-serif');
+      });
+    }
+    // Pause on the full grid and ring the sampled captions before lifting them.
+    if (position > 1.32 && position < 1.49) {
+      const pulse = ease((position-1.32)/.17);
+      for (const {id,theme} of spaceDots) {
+        const {x,y,r} = grid[id];
+        circle(x,y,r+3*pulse,paper);
+        circle(x,y,r+2*pulse,theme.color);
+      }
+    }
+    if (position >= 1.49) drawSpace(lift,ease(position-2));
     dispatchEvent(new Event('plotpaint'));
-  }
-  function setPhrase(index, instant = false) {
-    if (index === phraseStage && !instant) return;
-    phraseStage = index;
-    $('#count').textContent = (phrase.working + index * phrase.works).toLocaleString('en-US');
-    $('#extra').hidden = !index;
-    variants.forEach((button,i) => button.setAttribute('aria-pressed', i === index));
-    phraseCanvas.setAttribute('aria-label', $('#count').textContent + ' matching entries out of 7,580.');
-    cancelAnimationFrame(phraseFrame);
-    const start = performance.now(), from = phraseProgress;
-    function advance(now) {
-      const t = instant || reduced.matches ? 1 : clamp((now - start) / 450);
-      phraseProgress = lerp(from,index,t);
-      paintPhrase();
-      if (t < 1) phraseFrame = requestAnimationFrame(advance);
-    }
-    advance(start);
   }
 
   function paint() {
     if (!layout) return;
-    const {w,h,grid,cloud,focus,distribution,stacks,results,similarityX,originalX} = layout;
+    paintPhrase();
+    ctx = scoringContext;
+    const {w,h,cloud,focus,distribution,stacks,results,similarityX,originalX} = layout;
     ctx.clearRect(0,0,w,h);
-    const p = position;
+    const p = Math.max(4, position);
     const labelIndex = Math.round(p);
     if (displayed !== labelIndex) updateLabels(labelIndex);
-    if (p < 3) drawSpace(ease(p-1),ease(p-2));
-    if (p > 2 && p < 4) drawDirections(ease(p-2),ease(p-3));
-    if (p <= 3) return;
 
     const similarityAlpha = ease(p-3) * (1-ease((p-5)*2));
     layer(similarityAlpha, () => axis(similarityX,[0,.25,.5,.75,1],'Less similar','More similar'));
     layer(ease(p-4) * (1-ease((p-5)*2.5)),drawAverages);
     layer(ease((p-5.4)/.6) * (1-ease(p-6)), () => axis(originalX,[0,.2,.4,.6,.8],'Familiar','Original'));
-    if (p < 4) particles([],cloud,p-3,'project');
-    else if (p < 5) particles(cloud,focus,p-4);
+    if (p < 5) particles(cloud,focus,p-4);
     else if (p < 6) particles(focus,distribution,p-5,'collapse');
     else if (p < 7) particles(distribution,stacks,p-6,'sort');
     else particles(stacks,results,reveal);
@@ -606,7 +629,7 @@
     const seconds = Math.min(.05,Math.max(0,now-lastTime)/1000);
     lastTime = now;
     const distance = stage - position;
-    const speed = (position < 3 && position >= 1 ? .94 : 1.12) + Math.max(0, Math.abs(distance) - 1) * 5;
+    const speed = (position < 2 ? .55 : position < 3 ? .94 : 1.12) + Math.max(0, Math.abs(distance) - 1) * 5;
     position += Math.sign(distance) * Math.min(Math.abs(distance),seconds * speed);
     const turn = 1 - Math.exp(-seconds * 14);
     const goal = spaceDots[activeDot].xyz;
@@ -614,11 +637,11 @@
       vectorPosition = goal.map((v,k) => lerp(vectorPosition[k],v,turn));
       if (goal.every((v,k) => Math.abs(vectorPosition[k]-v) < .002)) vectorPosition = goal;
     }
-    angle = lerp(angle,selectedAngle,turn);
-    if (Math.abs(angle-selectedAngle) < .001) angle = selectedAngle;
+    comparison = lerp(comparison,selection-1,turn);
+    if (Math.abs(comparison-(selection-1)) < .001) comparison = selection-1;
     if (bet) reveal = Math.min(1,reveal + seconds * 1.4);
     paint();
-    if (position !== stage || vectorPosition !== goal || angle !== selectedAngle || (bet && reveal < 1)) {
+    if (position !== stage || vectorPosition !== goal || comparison !== selection-1 || (bet && reveal < 1)) {
       animation = requestAnimationFrame(tick);
     }
   }
@@ -629,7 +652,7 @@
       cancelAnimationFrame(animation);
       animation = 0;
       position = stage;
-      angle = selectedAngle;
+      comparison = selection-1;
       vectorPosition = spaceDots[activeDot].xyz;
       reveal = bet ? 1 : 0;
       paint();
@@ -642,35 +665,34 @@
   let scrollFrame;
   function followScroll(instant = false) {
     scrollFrame = 0;
-    const mobile = getComputedStyle($('.opening')).display === 'block';
-    const trigger = mobile ? Math.max(innerHeight * .65, $('#paper').offsetHeight + 100)
-                           : innerHeight * .58;
-    const variant = passages[1].getBoundingClientRect().top <= trigger ? 1 : 0;
-    if (!variant) manualPhrase = undefined;
-    setPhrase(manualPhrase ?? variant, instant);
-    let next = $('#vectors').open ? 2 : 4;
-    for (let i=next+1; i<passages.length; i++) {
+    let next = 0;
+    for (let i=1; i<passages.length; i++) {
+      const figure = i < 4 ? $('#phrase-paper') : $('#paper');
+      const stacked = getComputedStyle(figure.parentElement).display === 'block';
+      const pinned = stacked && getComputedStyle(figure).position === 'sticky';
+      const trigger = pinned ? Math.max(innerHeight * .65, figure.offsetHeight + 100)
+                             : innerHeight * .58;
       if (passages[i].getBoundingClientRect().top <= trigger) next = i;
     }
     if (next !== stage || instant) changeStage(next,instant);
   }
-  $('#vectors').addEventListener('toggle', () => followScroll(true));
   function scheduleScroll() {
     if (!scrollFrame) scrollFrame = requestAnimationFrame(() => followScroll());
   }
-  variants.forEach((button,i) => button.addEventListener('click', () => {
-    manualPhrase = i;
-    setPhrase(i);
-  }));
+  function describeAngle() {
+    const similarity = neighbors.similarities[examples[selection]];
+    const degrees = Math.round(angles[selection] * 180 / Math.PI);
+    const other = selection === 1 ? 'B' : 'C';
+    $('#angle-caption').textContent = `A + ${other}  ·  ${degrees}° apart  ·  Cosine similarity ${fmt(similarity)}`;
+    $('#embedding-note').textContent = `A and ${other} are ${degrees}° apart, with a cosine similarity of ${fmt(similarity)}.`;
+  }
   choices.forEach((button,index) => button.addEventListener('click', () => {
     selection = index+1;
-    selectedAngle = Math.acos(neighbors.similarities[examples[selection]]);
     choices.forEach(el => el.setAttribute('aria-pressed',el === button));
-    $('#embedding-note').textContent = selection === 1
-      ? 'A and B have almost the same direction (0.998 similarity). Both use working from home.'
-      : 'A and C have a wider angle (0.002 similarity). Their SVD vectors point in different directions.';
+    describeAngle();
     changeStage(3);
   }));
+  describeAngle();
   betButtons.forEach(button => button.addEventListener('click', () => {
     bet = button.dataset.bet;
     betButtons.forEach(el => el.setAttribute('aria-pressed', el === button));
@@ -700,7 +722,7 @@
 
   // Where the opening line's dot sits on screen, so the nut from the cover can land on it.
   window.Story.plot = {
-    position: () => phraseProgress,
+    position: () => position,
     dot() {
       if (!layout) return null;
       const {x,y,r} = layout.grid[references[0]];
@@ -713,9 +735,9 @@
       cancelAnimationFrame(rippling);
       (function run(now) {
         wave = (now - start) / 1500;
-        if (wave >= 1 || phraseStage > 0) wave = -1;
+        if (wave >= 1 || position > 0) wave = -1;
         else rippling = requestAnimationFrame(run);
-        paintPhrase();
+        paint();
       })(start);
     }
   };

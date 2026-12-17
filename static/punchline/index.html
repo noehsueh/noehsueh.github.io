@@ -9,8 +9,8 @@
 <link rel="icon" href="assets/images/mark.svg">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/bodoni-moda-latin-standard-normal.woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css?v=948fa37e">
-<link rel="stylesheet" href="css/act1.css?v=d9c266fb">
-<link rel="stylesheet" href="css/act2.css?v=78315759">
+<link rel="stylesheet" href="css/act1.css?v=b2a6b2ea">
+<link rel="stylesheet" href="css/act2.css?v=d74b3c9e">
 <link rel="stylesheet" href="css/shapes.css?v=825b0814">
 <link rel="stylesheet" href="css/act3.css?v=28b958c1">
 <link rel="stylesheet" href="css/motion.css?v=d2b856b3">
@@ -48,44 +48,73 @@
       <form id="write">
         <div class="line">
           <svg width="23" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l5.1-1.3L21 6.8Q23 5 19 2.5q-1.1-.8-2.3.4L4 16Z M14.7 5.1l4.1 4.1M4 16l4 3.7"/></svg>
-          <input id="caption" type="text" maxlength="220" autocomplete="off" placeholder="Write your caption…" aria-label="Write your caption">
-          <button type="submit" aria-label="Continue with this caption"><svg width="26" height="24" viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h19M14 4l8 8-8 8"/></svg></button>
+          <input id="caption" type="text" maxlength="220" autocomplete="off" placeholder="Write your caption…" required aria-label="Write your caption">
+          <button type="submit" aria-label="Submit your caption"><svg width="26" height="24" viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h19M14 4l8 8-8 8"/></svg></button>
         </div>
         <div class="caption-meta">
           <span>Contest No. 776</span>
-          <button type="button" id="hint" aria-expanded="false" aria-controls="hinttext"><svg width="17" height="19" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M7 14C7 11 3.9 11 3.9 7A6 6 0 0 1 16 7c0 4-3 4-3 7ZM8 17h4m-3 3h2"/></svg><span>Give me a hint</span></button>
+          <button type="button" id="suggestions-toggle" aria-expanded="false" aria-controls="suggestions">Pick a caption</button>
         </div>
-        <p id="hinttext" hidden>How did they get the car in? Why are the women so calm? What does he do on days he goes into the office?</p>
+        <div id="suggestions" hidden>
+          <button type="button">Yep, he’s still working from home.</button>
+          <button type="button">We decided the room needed a lift.</button>
+          <button type="button">Can I get you another cup of tea, or an oil change?</button>
+        </div>
       </form>
     </div>
   </div>
   <a class="continue" href="#act1"><svg viewBox="0 0 24 32" width="20" height="26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2v26M3 19l9 10 9-10"/></svg>Scroll to read</a>
 </section>
+<dialog id="caption-warning" aria-labelledby="warning-title" aria-describedby="warning-context">
+  <p id="warning-context">One entrant wrote “Yep, he’s still working from home.”</p>
+  <h2 id="warning-title">We found <strong data-others>969</strong> other captions with the phrase “working from home.”</h2>
+  <form method="dialog" class="choices">
+    <button value="continue" autofocus>Continue</button>
+  </form>
+</dialog>
 <section id="act1">
-  <div class="chapter"><span>Act I</span><h2>The first thing you thought of</h2></div>
+  <div class="chapter"><span>Act I</span><h2 id="act1-title" tabindex="-1">The first thing you thought of</h2></div>
   <div class="opening">
     <figure id="phrase-paper">
-      <div class="plothead"><span>Exact phrases</span><span>1 dot = 1 caption</span></div>
-      <canvas id="phrase-grid" role="img" aria-label="Of 7,580 entries, 970 use working from home and an additional 72 use works from home."></canvas>
+      <div class="plothead"><span id="phrase-mode">Exact phrase matches</span><span id="phrase-unit">1 dot = 1 caption</span></div>
+      <canvas id="phrase-grid" role="img" aria-label="Of 7,580 entries, 970 use working from home."></canvas>
       <figcaption>
-        <span id="phrase-caption"><strong id="count">970</strong> of 7,580 captions <span id="extra" hidden>+72 more</span></span>
+        <span id="phrase-caption"><strong id="count">970</strong> of 7,580 captions <span id="extra" hidden>+72 “works from home”</span></span>
+        <div id="space-controls" hidden>
+          <button type="button" aria-label="Previous caption">←</button>
+          <span id="vector-quote" aria-live="polite"></span>
+          <button type="button" aria-label="Next caption">→</button>
+        </div>
+        <span id="angle-caption" hidden>Cosine similarity compares the directions of two caption vectors.</span>
       </figcaption>
     </figure>
     <div class="passages">
       <div id="decision">
         <p>Every week, <i>The New Yorker</i> runs a cartoon without a caption. Thousands of people send in a line, and readers vote on which ones are funny.</p>
-        <p id="draft" hidden></p>
-        <p id="suppose">Suppose you wrote “working from home.” Just as you’re about to submit, a warning pops up.</p>
-        <blockquote><strong data-others>969</strong> other captions already say “working from home.”</blockquote>
-        <div class="choices"><button>Send it</button><button>Start over</button></div>
-        <small id="answer" role="status">Just for this story. Nothing gets submitted.</small>
-        <p>The warning is imaginary. The number is real. Of the 7,580 entries, <b data-working>970</b> used that exact phrase. Imagine yours was one of them. That leaves <span data-others>969</span> others.</p>
+        <blockquote><strong data-working>970</strong> of the 7,580 entries used the phrase “working from home.”</blockquote>
+        <p>Imagine yours was one of those entries. That leaves <span data-others>969</span> others with the same phrase.</p>
       </div>
       <div id="what-did-the-count-miss">
-        <h3>What did the count miss?</h3>
-        <p>Here’s one line our search picked up, and one it missed. Try switching the verb.</p>
-        <div class="variants"><button aria-pressed="true">“Yep, he’s still <mark>working from home</mark>.”</button><button aria-pressed="false">“Matt <mark>works from home</mark> twice a week.”</button></div>
-        <p>Swap <i>working</i> for <i>works</i> and <b>72 more captions</b> turn up. If you wrote the line about Matt, you might still worry that someone beat you to the joke.</p>
+        <h3>What if we change one word?</h3>
+        <blockquote>“Matt <em>works from home</em> twice a week.”</blockquote>
+        <p>Our first search missed this line. Count “works from home” too, and the next <strong>72 dots</strong> turn rust. That’s <strong>1,042 captions</strong> for just two ways of saying it.</p>
+      </div>
+      <div class="embedding-step" id="caption-space">
+        <h3>How many ideas did people come up with?</h3>
+        <p>What if two people tell the same joke without using the same phrase? Follow <strong>five blue dots</strong> and <strong>ten gray ones</strong> out of the grid. Each is still one caption.</p>
+        <p>We’ve arranged them in three groups to illustrate the idea. The arrow from the center of the floor to a caption is its <strong>vector</strong>. Pick a dot to read the line, or drag to rotate the view.</p>
+      </div>
+      <div class="embedding-step" id="compare-directions">
+        <h3>How close are two captions?</h3>
+        <p>Look at A and B. Their arrows almost overlap. Now choose C. How far does the second arrow swing away from A? The smaller the angle, the higher the <strong>cosine similarity</strong>.</p>
+        <div class="embedding-choices">
+          <div><b>A</b><span>“Yep, he’s still working from home.”</span></div>
+          <button type="button" data-embedding-example="1" aria-pressed="true"><b>B</b><span>“He’s still working from home.”</span></button>
+          <button type="button" data-embedding-example="2" aria-pressed="false"><b>C</b><span>“I hid the carburetor in the freezer, as a little joke to myself”</span></button>
+        </div>
+        <p id="embedding-note" aria-live="polite"></p>
+        <p>For the actual comparison, we used <strong>TF–IDF and truncated SVD</strong> from class. TF–IDF weights distinctive words and word pairs. SVD turns those weights into a 100-coordinate caption embedding. The two angles with A come from those embeddings. The rest of the scene is illustrative.</p>
+        <p class="space-note">We also use MiniLM sentence embeddings later to check how much the results depend on the representation. <a href="#method-embeddings">How TF–IDF and SVD work</a></p>
       </div>
     </div>
   </div>
@@ -97,43 +126,12 @@
     <figure id="paper">
       <div class="plothead"><span id="plot-mode">Caption similarity</span><span id="plot-unit">Contest #776</span></div>
       <canvas id="grid" role="img" aria-label="Similarity of the other 7,540 scored captions to our example"></canvas>
-      <figcaption>
-        <span id="plot-note" hidden></span>
-        <div id="space-controls" hidden>
-          <button type="button" aria-label="Previous caption">←</button>
-          <span id="vector-quote" aria-live="polite"></span>
-          <button type="button" aria-label="Next caption">→</button>
-        </div>
-      </figcaption>
+      <figcaption><span id="plot-note"></span></figcaption>
     </figure>
     <div class="passages">
-      <div id="match-intro">
-        <p>Back on the sofa, imagine you wrote this.</p>
-        <blockquote>“Yep, he’s still working from home.”</blockquote>
-        <p>How many other people got close? We looked for the ten captions most like yours, using the words and phrases that tend to appear together in this contest.</p>
-        <details id="vectors">
-          <summary>Explore how we compare two lines</summary>
-          <div id="caption-space">
-            <p>Let’s pull out 15 captions. Imagine giving each one an address in space, with similar ideas close together. These positions illustrate three groups of captions.</p>
-            <p>Pick a dot to read its caption. The arrow from the center to that dot is a <strong>vector</strong>. Drag the drawing to see it from another angle.</p>
-            <p class="space-note">We arranged these examples by hand in three dimensions. For the analysis, TF–IDF gives weight to distinctive words and word pairs. Truncated SVD compresses those weights into 100 coordinates per caption, capturing patterns of words that occur together.</p>
-          </div>
-          <div class="embedding-step" id="compare-directions">
-            <h3>Which way does a joke point?</h3>
-            <p>Now take just two arrows. Each represents a caption’s 100 SVD coordinates. Here we’ve drawn their actual angle. A smaller angle means a higher cosine similarity in this representation.</p>
-            <p>Choose B or C. Which arrow points closer to A?</p>
-            <div class="embedding-choices">
-              <div><b>A</b><span>“Yep, he’s still working from home.”</span></div>
-              <button type="button" data-embedding-example="1" aria-pressed="true"><b>B</b><span>“He’s still working from home.”</span></button>
-              <button type="button" data-embedding-example="2" aria-pressed="false"><b>C</b><span>“I hid the carburetor in the freezer, as a little joke to myself”</span></button>
-            </div>
-            <p id="embedding-note" aria-live="polite">A and B have almost the same direction (0.998 similarity). Both use “working from home.”</p>
-            <a class="embedding-method" href="#method-embeddings">How TF–IDF and SVD work</a>
-          </div>
-        </details>
-      </div>
       <div class="embedding-step" id="caption-similarity">
         <h3>Meet the neighbors</h3>
+        <p>Back on the sofa, how many captions are close to “Yep, he’s still working from home”?</p>
         <p>Of the 7,580 entries, 7,541 had words we could use for this comparison. Each dot shows how closely another entry matches our example. The ten closest are blue.</p>
         <details id="ten-matches"><summary>Read all ten matches</summary><ol></ol></details>
       </div>
@@ -175,14 +173,14 @@
     <p>Cartoons © their artists and <i>The New Yorker</i>, animated here for a course project. Captions and ratings from the <a href="https://nextml.github.io/caption-contest-data/">Caption Contest dataset</a>.</p>
   </div>
 </footer>
-<script src="js/content.js?v=81d94c7e"></script>
-<script src="js/story.js?v=09a41e32"></script>
+<script src="js/content.js?v=3704e0f7"></script>
+<script src="js/story.js?v=1e43f3a1"></script>
 <script src="js/motion.js?v=5a7e554c"></script>
 <script src="js/nav.js?v=6c17063f"></script>
-<script src="js/act1.js?v=09b25751"></script>
-<script src="js/caption-dots.js?v=addff13c"></script>
-<script src="js/act2.js?v=78fef439"></script>
+<script src="js/act1.js?v=329307e4"></script>
+<script src="js/caption-dots.js?v=9ebbca3c"></script>
+<script src="js/act2.js?v=475a66b6"></script>
 <script src="js/shapes.js?v=c1e362c6"></script>
-<script src="js/act3.js?v=4b05f47c"></script>
+<script src="js/act3.js?v=ab48c96e"></script>
 </body>
 </html>

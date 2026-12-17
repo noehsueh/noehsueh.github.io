@@ -1,4 +1,4 @@
-/* Act I continues at the ballpark. The topic chart changes as readers scroll. */
+/* Act I continues with the living-room topics, then the ballpark. */
 (() => {
   const {data, escape: text} = window.Story;
   const root = document.getElementById("ideas");
@@ -13,16 +13,36 @@
     '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" class="' + cls + '"/>';
   const dot = (x, y, radius, cls) =>
     '<circle cx="' + x + '" cy="' + y + '" r="' + radius + '" class="' + cls + '"/>';
-  const rect = (x, y, w, h, cls) =>
-    '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" class="' + cls + '"/>';
   const steps = (key, cards) =>
     '<div class="a2-scene" data-a2-scene="' + key + '"><figure class="a2-sticky"><div data-a2-chart="' + key +
     '"></div></figure><div class="a2-steps">' + cards.map((copy, i) =>
     '<div class="a2-step" data-frame="' + i + '">' + copy + '</div>').join("") + '</div></div>';
   root.innerHTML = `
-    <div class="a2-reading">
-      <p>Maybe a mechanic in a living room practically begs for a joke about working from home. What if we trade the sofa for a baseball diamond?</p>
+    <div class="a2-reading a2-section-start" id="topic-distribution">
+      <h3>Where did the jokes cluster?</h3>
+      <p>We chose those 15 captions to illustrate three ideas. What patterns turn up in all 7,580 entries?</p>
     </div>
+    ${steps("topics", [
+      '<p>For this question we went back to the TF–IDF word weights. We used <strong>non-negative matrix factorization</strong> (NMF) to find words that recur together, like “living room” and “garage.” That gave us eight groups covering 7,513 captions. The model left 67 entries unassigned.</p><p>Choose a group to read an entry. <a href="#topic-method">How we found the topics</a></p>',
+      '<p>The groups pick up wording as well as ideas. “Bringing work home” and “working from home” landed in separate groups. The largest group is a mix of jokes linked by everyday words like “just” and “love.”</p>',
+      '<p>Readers rated captions unfunny, somewhat funny or funny. We call the top tenth by average rating <strong>audience favorites</strong>.</p><p>Of the 7,513 entries in these bars, <strong>755 were favorites</strong>. Look for the blue part of each bar.</p>',
+      '<p>Take the group that turns the living room into a garage. Of its <strong>1,257 entries</strong>, <strong>184</strong> made the top tenth. That’s about one in seven.</p>'
+    ])}
+    <div class="a2-reading" id="theme-odds">
+      <h3>Did the biggest group do best?</h3>
+      <p>The biggest group produced 226 favorites. The garage group produced 184. But the bigger group also had 513 more chances. What happens if we account for that?</p>
+      <figure class="odds">
+        <figcaption class="a2-kicker">Contest 776 · Two themes</figcaption>
+        <div class="a2-buttons" role="group" aria-label="Compare themes by">
+          <button aria-pressed="true" data-odds="count">Number of favorites</button>
+          <button aria-pressed="false" data-odds="rate">Share of entries in the top 10%</button>
+        </div>
+        <div aria-live="polite" id="odds-lines"></div>
+      </figure>
+      <p>Divide by the number of entries in each theme and the order flips. Entries in the garage group made the top tenth more often, <strong>14.6% to 12.8%</strong>.</p>
+      <p>So what if you keep the idea and change the way you tell it?</p>
+    </div>
+    <div class="a2-reading"><p>Let’s leave the living room for a baseball game. In this next cartoon, three people came up with the same pun. Did readers like all three versions equally?</p></div>
     <section class="a2-park a2-wide" id="wrong-park">
       <header><p class="a2-kicker">Contest 625</p><h3>Wrong park</h3>
       <p>Three entrants made the same pun on Fenway Park and <i>Jurassic Park</i>. Where did they land among 5,681 captions?</p></header>
@@ -32,38 +52,12 @@
       </div>
       <div data-a2-chart="park"></div>
       <p class="a2-park-caption" aria-live="polite">Three versions of one joke. All three made the top 30.</p>
-    </section>
-    <div class="a2-reading a2-section-start" id="topic-distribution">
-      <h3>Where did the jokes cluster?</h3>
-      <p>We’ve seen three takes on <i>Jurassic Park</i> and nearly a thousand mentions of <i>working from home</i>. Which drawing had more entries clustered around a single topic?</p>
-    </div>
-    ${steps("topics", [
-      '<p>For each drawing, we grouped captions into <strong>eight topics</strong> based on recurring words. The topics run from the biggest to the smallest for each drawing.</p><p><a href="#topic-method">How we found the topics</a></p>',
-      '<p>Readers rated each caption unfunny, somewhat funny or funny. We call the top tenth by average rating in each contest <b>audience favorites</b>.</p><p>At the ballpark, the biggest topic had <strong>56% of entries and 64% of favorites</strong>. The living room’s biggest topic had 24% of entries and 30% of favorites.</p>',
-      '<p>The living room’s third topic grew from <strong>17% of entries</strong> to <strong>24% of favorites</strong>. These writers had turned the living room itself into a garage.</p>'
-    ])}
-    <div class="a2-reading">
-      <p>Across <strong>${data.profiles.svd.count} cartoons</strong>, the largest theme accounted for about <strong>40% of entries</strong> and <strong>41% of favorites</strong> on average.</p>
-    </div>
-    <div class="a2-reading" id="theme-odds">
-      <h3>Does the crowd’s idea win?</h3>
-      <p>In the living room, the biggest theme was home car repair. It produced more favorites than the garage jokes. But it also had more tries.</p>
-      <figure class="odds">
-        <figcaption class="a2-kicker">Contest 776 · Two themes</figcaption>
-        <div class="a2-buttons" role="group" aria-label="Compare themes by">
-          <button aria-pressed="true" data-odds="count">Number of favorites</button>
-          <button aria-pressed="false" data-odds="rate">Share of entries in the top 10%</button>
-        </div>
-        <div aria-live="polite" id="odds-lines"></div>
-      </figure>
-      <p>Divide by the number of entries in each theme and the order flips. The garage jokes made the top tenth more often, <strong>14.6% to 12.8%</strong>.</p>
-      <p>Across contests, we found little evidence that picking the biggest theme gave an individual caption an edge.</p>
-      <p>So what if you keep the idea and change the way you tell it?</p>
-    </div>`;
+    </section>`;
 
-  const pair = [topics[776][0], topics[776][2]];
+  const room = topics[776];
+  const pair = [room[0], room.find(row => row.id === 4)];
   const odds = root.querySelector('#odds-lines');
-  odds.innerHTML = ['Home car repair', 'Living room as garage'].map((name, i) =>
+  odds.innerHTML = pair.map(({label: name}, i) =>
     `<div class="odds-row"><div>${name} <b></b></div><i></i><small>${pair[i].favorites} favorites out of ${pair[i].entries.toLocaleString('en-US')} entries</small></div>`).join('');
   function showOdds(mode) {
     const rates = mode === 'rate';
@@ -131,35 +125,29 @@
     })(performance.now());
   }
 
-  let lastTopicFrame = 0;
+  const topicChart = chart('topics');
+  const number = n => n.toLocaleString('en-US');
+  topicChart.innerHTML = header('Living room · Contest 776', 'Eight groups of captions') +
+    '<div class="topic-key"><span>Choose a group</span><span><b>Favorites</b><i> of </i>Entries</span></div>' +
+    room.map((row,i) => `
+      <button type="button" class="topic-row" data-topic="${row.id}" aria-pressed="false">
+        <span>${text(row.label)}</span>
+        <span class="topic-total"><b>${number(row.favorites)}</b><i> of </i>${number(row.entries)}</span>
+        <span class="topic-track" style="width:${100*row.entries/room[0].entries}%;--delay:${i*45}ms">
+          <span style="width:${100*row.favorites/row.entries}%"></span>
+        </span>
+      </button>`).join('') +
+    '<blockquote class="topic-example" aria-live="polite"></blockquote>';
+  const rows = [...topicChart.querySelectorAll('.topic-row')];
+  function selectTopic(id) {
+    rows.forEach(row => row.setAttribute('aria-pressed', Number(row.dataset.topic) === id));
+    topicChart.querySelector('.topic-example').textContent = '“' + room.find(row => row.id === id).quote + '”';
+  }
+  rows.forEach(row => row.addEventListener('click', () => selectTopic(Number(row.dataset.topic))));
+  selectTopic(0);
   function drawTopics(frame) {
-    const grow = frame > 0 && lastTopicFrame === 0;
-    lastTopicFrame = frame;
-    const plots = [776, 625].map((id) => {
-      const rows = topics[id];
-      const sum = (key) => rows.reduce((total, row) => total + row[key], 0);
-      const count = sum("entries"), favorites = sum("favorites");
-      const y = (percent) => 146 - percent * 1.85;
-      let content = [0, 20, 40, 60].map(value =>
-        line(35, y(value), 270, y(value), "a2-grid") + label(29, y(value) + 4, value + "%", 'text-anchor="end"')).join("");
-      content += rows.map((row, i) => {
-        const entryShare = 100 * row.entries / count, favoriteShare = 100 * row.favorites / favorites;
-        const x = 40 + i * 28;
-        const fade = frame === 2 && id === 776 && i !== 2 ? " a2-faded" : "";
-        const tip = '<title>Topic ' + (i + 1) + '. ' + percent(entryShare) + ' of entries, ' + percent(favoriteShare) + ' of favorites.</title>';
-        return '<g>' + tip + rect(x, y(entryShare), 8, 146 - y(entryShare), "a2-topic-entry" + fade) +
-          (frame ? rect(x + 9, y(favoriteShare), 8, 146 - y(favoriteShare), "a2-blue" + fade + (grow ? " a2-grow" : "")) : "") +
-          label(x + 8, 167, i + 1, 'text-anchor="middle"') + '</g>';
-      }).join("");
-      return '<div><div class="a2-topic-label"><img src="assets/images/' +
-        (id === 776 ? 'room.jpg' : 'park.jpg') + '" alt="" loading="lazy"><p class="a2-kicker">' +
-        (id === 776 ? "Living room" : "Ballpark") + '</p></div>' +
-        graphic("Topic distribution for contest " + id, 278, 173, content) + '</div>';
-    });
-    chart("topics").innerHTML = header("Eight topics per drawing", "Where the captions went") +
-      '<div class="a2-topic-plots">' + plots.join("") + '</div>' +
-      '<div class="a2-legend"><span><i class="a2-chip a2-chip-outline"></i> All assigned entries</span>' +
-      (frame ? '<span><i class="a2-chip"></i> Audience favorites</span>' : '') + '</div>';
+    topicChart.classList.toggle('show-favorites', frame >= 2);
+    if (frame === 3) selectTopic(4);
   }
 
   drawPark();
@@ -168,8 +156,11 @@
   function drawVisibleFrames() {
     for (const scene of scenes) {
 
+      const stacked = getComputedStyle(scene).display === 'block';
+      const trigger = stacked ? Math.max(innerHeight * .7, Math.min(innerHeight * .88,
+        scene.querySelector('figure').offsetHeight + 110)) : innerHeight * .7;
       const active = [...scene.querySelectorAll(".a2-step")].filter(step =>
-        step.getBoundingClientRect().top <= window.innerHeight * .7).at(-1);
+        step.getBoundingClientRect().top <= trigger).at(-1);
       const frame = active ? Number(active.dataset.frame) : 0;
       if (scene.dataset.current !== String(frame)) {
         drawTopics(frame);
@@ -187,6 +178,13 @@
     });
   }
   drawVisibleFrames();
+  const topicObserver = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting)) {
+      chart("topics").classList.add("a2-in-view");
+      topicObserver.disconnect();
+    }
+  }, {threshold: .3});
+  topicObserver.observe(chart("topics"));
   window.addEventListener("scroll", scheduleFrames, { passive: true });
   window.addEventListener("resize", scheduleFrames);
 

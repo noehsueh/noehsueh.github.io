@@ -24,9 +24,18 @@ h1 em{font-weight:430}
 .line button:hover,.line:focus-within button{background:var(--red);color:white}
 .caption-meta{display:flex;justify-content:space-between;align-items:center;margin-top:6px;color:#555}
 .caption-meta>span{font:500 12px var(--sans);letter-spacing:.04em}
-#hint{color:var(--ink);min-height:36px;display:flex;align-items:center;gap:6px;font:550 14px var(--sans)}
-#hint:hover,#hint[aria-expanded=true]{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
-#hinttext{font:500 16px/1.5 var(--sans);margin:12px 0 0;text-wrap:balance}
+#suggestions-toggle{min-height:44px;color:var(--blue);font:600 .87rem var(--sans);text-decoration:underline;text-underline-offset:3px}
+#suggestions{border-top:1px solid var(--rule);text-align:left}
+#suggestions button{display:block;width:100%;padding:.68rem .4rem;min-height:44px;border-bottom:1px solid var(--rule);text-align:left;font:italic 400 1rem/1.35 var(--serif)}
+#suggestions button:hover{color:var(--blue);background:var(--soft)}
+#caption-warning{width:min(34rem,calc(100% - 2rem));max-height:calc(100dvh - 2rem);padding:clamp(1.35rem,5vw,2.6rem);border:1px solid var(--ink);color:var(--ink);background:var(--paper);box-shadow:0 12px 48px #0003}
+#caption-warning::backdrop{background:#18191b80}
+#caption-warning h2{margin:.35em 0;font:500 clamp(1.7rem,5vw,2.95rem)/1.06 var(--display);letter-spacing:-.035em}
+#caption-warning p{margin:0 0 1rem;font:500 1rem/1.5 var(--sans)}
+#caption-warning strong{color:var(--red)}
+#caption-warning .choices{margin-top:1.4rem}
+#caption-warning .choices button{background:var(--blue);color:white}
+#caption-warning .choices button:hover{background:var(--red);border-color:var(--red)}
 .continue{align-self:center;display:flex;align-items:center;gap:10px;font-size:11px;margin-top:24px;text-decoration:none;color:inherit}
 .continue:hover,.continue svg{color:var(--red)}
 
@@ -39,22 +48,14 @@ h1 em{font-weight:430}
 .passages{font-size:clamp(18px,1.52vw,22px);line-height:1.66}
 .passages p{margin:1.2em 0}
 #decision>p:first-child::first-letter{float:left;font:500 4.25em/.87 var(--display);margin:.06em .1em 0 0}
-#draft{font-style:italic;overflow-wrap:anywhere}
 :is(#act1,#scoring) blockquote{margin:0 0 22px;font:550 1.3em/1.18 var(--serif);letter-spacing:-.02em;padding-left:20px;border-left:4px solid var(--blue)}
 :is(#act1,#scoring) blockquote strong{color:var(--blue)}
 :is(#act1,#scoring) h3{font:450 clamp(36px,3.2vw,50px)/1.04 var(--display);letter-spacing:-.035em;margin:0}
 .choices{display:flex;gap:10px}
 .choices button{padding:12px 22px;border:1px solid var(--blue);font:650 16px var(--sans);color:var(--blue)}
-.choices button[aria-pressed=true],#decision .choices:not(:has([aria-pressed=true])) button:first-child{background:var(--blue);color:white}
+.choices button[aria-pressed=true]{background:var(--blue);color:white}
 .choices button:hover{background:var(--red);border-color:var(--red);color:white}
-#answer{display:block;margin-top:12px;font:500 14px/1.45 var(--sans)}
 #what-did-the-count-miss{margin-top:23vh}
-.variants button{width:100%;text-align:left;padding:16px 4px;border-block-start:1px solid #aaa;font-style:italic}
-.variants button:last-child{border-bottom:1px solid #aaa}
-.variants button:hover{color:var(--blue);background:var(--soft)}
-.variants mark{background:none;color:inherit}
-.variants [aria-pressed=true] mark{background:var(--soft);color:var(--blue)}
-
 /* Both pinned plots have the same dimensions so they can share the dot layout. */
 :is(#paper,#phrase-paper){position:sticky;top:max(calc(var(--mast) + 12px),20svh);align-self:start;margin:24px 0 0}
 :is(#paper,#phrase-paper) .plothead{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:12px;letter-spacing:.06em;border-top:3px double var(--rule);padding-top:9px}
@@ -64,7 +65,7 @@ h1 em{font-weight:430}
 :is(#paper,#phrase-paper).exploring :is(#grid,#phrase-grid):active{cursor:grabbing}
 :is(#paper,#phrase-paper) figcaption{font:500 17px/1.35 var(--sans);border-top:1px solid;padding-top:15px;min-height:4.4rem}
 :is(#paper,#phrase-paper) strong{font-size:26px;color:var(--blue)}
-#extra{float:right;color:var(--blue);margin-top:6px}
+#extra{display:block;color:var(--orange);margin-top:.3em;font-weight:700}
 #plot-note b{color:var(--blue)}
 #plot-note em{color:var(--orange);font-style:normal;font-weight:bold}
 #space-controls{display:grid;grid-template-columns:38px 1fr 38px;gap:10px;align-items:start}
@@ -154,10 +155,8 @@ h1 em{font-weight:430}
   :is(#paper,#phrase-paper){top:var(--mast)}
 }
 
-#vectors summary{font:600 .9rem/1.4 var(--sans);color:var(--blue);cursor:pointer}
-#vectors[open]{border-block:1px solid var(--rule);padding-block:1em}
-#vectors #caption-space{padding-top:1rem;min-height:52svh}
-#scoring #compare-directions{margin-block:2em}
+#caption-space{min-height:53svh}
+#compare-directions .space-note{margin-bottom:0}
 #scoring .choices{flex-wrap:wrap}
 #scoring .choices button{padding:.7em .8em}
 @media(max-height:550px){.opening :is(#paper,#phrase-paper){position:relative;top:auto} .opening{display:block}}
