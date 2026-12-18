@@ -1,4 +1,4 @@
-/* Shared fonts, colors, reset, masthead, FAQ and footer. */
+/* Shared fonts, colors, reset, masthead, methods and footer. */
 @font-face{font-family:"Bodoni Moda";src:url(../assets/fonts/bodoni-moda-latin-standard-normal.woff2) format("woff2");font-weight:400 900;font-display:swap}
 @font-face{font-family:"Bodoni Moda";src:url(../assets/fonts/bodoni-moda-latin-standard-italic.woff2) format("woff2");font-style:italic;font-weight:400 900;font-display:swap}
 @font-face{font-family:"Libre Caslon Text";src:url(../assets/fonts/libre-caslon-text-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
@@ -46,19 +46,19 @@ button{background:none;border:0;cursor:pointer;padding:0}
 #index b{color:var(--blue);font:600 14px var(--mono);min-width:28px}
 #index>div{justify-content:space-between}
 
-/* FAQ and footer */
-#faq{max-width:850px;width:90%;margin:110px auto 90px;font:400 17px/1.65 var(--sans)}
-#faq h2{font:450 48px/1.05 var(--display);letter-spacing:-.05em;margin:76px 0 24px;text-wrap:balance}
-#faq details{border-block-start:1px solid #999}
-#faq summary{font:560 24px/1.2 var(--serif);cursor:pointer;padding:23px 35px 19px 0;position:relative;list-style:none}
-#faq summary:hover{color:var(--blue)}
-#faq summary::-webkit-details-marker{display:none}
-#faq summary:after{content:'+';position:absolute;right:5px;color:var(--blue)}
-#faq details[open] summary:after{content:'−'}
-#faq .table-wrap,#faq math[display=block]{overflow-x:auto;margin:20px 0;max-width:100%}
-#faq table{border-collapse:collapse;width:100%;font-size:15px}
-#faq th,#faq td{border-bottom:1px solid #ccc;text-align:left;padding:10px}
-#faq code{font:14px var(--mono);overflow-wrap:anywhere}
+/* methods and footer */
+#methods-appendix{max-width:850px;width:90%;margin:110px auto 90px;font:400 17px/1.65 var(--sans)}
+#methods-appendix h2{font:450 48px/1.05 var(--display);letter-spacing:-.05em;margin:76px 0 24px;text-wrap:balance}
+#methods-appendix details{border-block-start:1px solid #999}
+#methods-appendix summary{font:560 24px/1.2 var(--serif);cursor:pointer;padding:23px 35px 19px 0;position:relative;list-style:none}
+#methods-appendix summary:hover{color:var(--blue)}
+#methods-appendix summary::-webkit-details-marker{display:none}
+#methods-appendix summary:after{content:'+';position:absolute;right:5px;color:var(--blue)}
+#methods-appendix details[open] summary:after{content:'−'}
+#methods-appendix .table-wrap,#methods-appendix math[display=block]{overflow-x:auto;margin:20px 0;max-width:100%}
+#methods-appendix table{border-collapse:collapse;width:100%;font-size:15px}
+#methods-appendix th,#methods-appendix td{border-bottom:1px solid #ccc;text-align:left;padding:10px}
+#methods-appendix code{font:14px var(--mono);overflow-wrap:anywhere}
 footer{padding:30px 5%;border-top:1px solid;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font:550 15px var(--sans)}
 footer a{color:var(--blue)}
 
@@ -74,10 +74,25 @@ footer a{color:var(--blue)}
   #index{left:auto;right:3%}
   .logo{font-size:clamp(19px,6vw,28px);gap:6px}
   .logo img{display:block;width:auto;height:20px}
-  #faq summary{font-size:21px}
+  #methods-appendix summary{font-size:21px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-iteration-count:1!important}}
 @media(forced-colors:active){:is(.drawing,#ideas .a2-cartoon,#act3 .a3-cartoon)::after{display:none}}
 footer .credits{flex-basis:100%;font:450 13px/1.6 var(--sans);color:#555}
 footer .credits p{margin:0 0 4px}
 footer .credits a{text-decoration:underline;text-underline-offset:.16em}
+
+/* Story tip cards. */
+.tip{position:relative;margin:2.2em 0;padding:1.1rem 1.3rem 1.2rem;border:1px solid var(--ink);border-top:5px solid var(--red);background:var(--paper);font:400 1.1rem/1.5 var(--serif)}
+.tip>span{color:var(--red);font:650 13px/1.4 var(--sans);letter-spacing:.09em;text-transform:uppercase}
+.tip>strong{display:block;margin:.15em 0 .2em;color:var(--ink);font:450 clamp(1.7rem,2.6vw,2.3rem)/1.1 var(--display);letter-spacing:-.03em;text-wrap:balance}
+.tip p{margin:0!important;font:inherit}
+.tip .tip-line:empty{display:none}
+.tip .tip-line{margin-top:.8rem!important;padding-top:.7rem;border-top:1px dashed #999;overflow-wrap:anywhere}
+.tip-line b{display:block;color:var(--blue)!important;font:650 13px/1.5 var(--sans)}
+.tip-line em{display:block;color:var(--red);font:600 1.45rem/1.15 Caveat,cursive;margin-top:.25em}
+
+/* Methods stay one click away from the story. */
+main details.how{margin:1.4em 0;padding:0;border:0;border-top:1px solid #c5c8c6;border-bottom:1px solid #c5c8c6;font:400 1rem/1.6 var(--sans)}
+main details.how summary{padding:.7em 0;cursor:pointer;color:var(--blue);font:600 .95rem/1.4 var(--sans)}
+main details.how p{margin:0 0 1em;font:400 1rem/1.6 var(--sans)}

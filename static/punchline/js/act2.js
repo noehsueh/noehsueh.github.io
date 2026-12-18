@@ -14,8 +14,8 @@
     '<circle cx="' + x + '" cy="' + y + '" r="' + radius + '" class="' + cls + '"/>';
   root.innerHTML = `
     <section class="a2-park a2-wide" id="wrong-park">
-      <header><p class="a2-kicker">Contest 625</p><h3>Which <i>Jurassic Park</i> joke ranked first?</h3>
-      <p>So your joke is taken. Is it doomed? Here, a caveman steps up to the plate, and three entrants take a swing at the same pun on Fenway Park and <i>Jurassic Park</i>. Can you put the three captions in order? Choose each one to reveal its place among ${park.n.toLocaleString('en-US')} entries.</p></header>
+      <header><p class="a2-kicker">Contest 625</p><h3>Three people walk into a ballpark</h3>
+      <p>They see a caveman at home plate. They all think of <i>Jurassic Park</i>. They all think of Fenway Park. And then they have to decide exactly what the catcher says. Pick each line to reveal its place among ${park.n.toLocaleString('en-US')} entries.</p></header>
       <figure class="a2-cartoon"><img src="assets/images/park.jpg" loading="lazy" alt="A caveman with a wooden club steps up to home plate. A catcher looks up at him."><figcaption>The New Yorker Cartoon Caption Contest</figcaption></figure>
       <div class="a2-park-cards">
         ${park.markers.map((row, i) => '<button type="button" data-park="' + i + '" aria-pressed="false"><span>“' + text(row.caption) + '”</span><strong>' + window.Story.motion.ballIcon + 'Reveal place</strong></button>').join("")}
@@ -24,7 +24,9 @@
       <p class="a2-park-caption" aria-live="polite"></p>
     </section>
     <div class="a2-reading">
-      <p>Three people had the same joke, and all three beat more than 99% of the field. So don’t panic if someone got there first. But would they have done even better with something nobody else thought of?</p>
+      <p>The line that starts with “No, sir” came first in the reader ratings. “You again??” tied for 1,831st. There’s a lot of room inside a single pun.</p>
+      ${window.Story.tip(2)}
+      <p>Suppose you keep your first idea. Is it worth hunting for a way to say it that nobody else thought of?</p>
     </div>`;
 
   const chart = (name) => root.querySelector('[data-a2-chart="' + name + '"]');
@@ -78,9 +80,7 @@
         if (parkShown.size === park.markers.length) {
           const caption = root.querySelector(".a2-park-caption");
           const ranked = [...park.markers].sort((a, b) => a.place - b.place);
-          const fewest = Math.min(...park.markers.map(row => row.votes));
-          caption.textContent = `The same pun placed ${ranked[0].label}, ${ranked[1].label} and ${ranked[2].label} of ${park.n.toLocaleString("en-US")}. ` +
-            `Each place rests on at least ${fewest.toLocaleString("en-US")} reader ratings, so the gaps aren’t down to a few votes.`;
+          caption.textContent = `The same pun placed ${ranked[0].label}, ${ranked[1].label} and ${ranked[2].label} out of ${park.n.toLocaleString("en-US")} entries.`;
           caption.classList.add("shown");
         }
       });

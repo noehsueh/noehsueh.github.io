@@ -3,7 +3,7 @@
   const { data, $, escape } = window.Story;
   const { phrase, neighbors, dotData, lift_freezer, groups_776 } = data;
   const { phraseBins, references, matches, originality, groups, favorites } = dotData;
-  const { topics, assignments, contests } = data.topicModel;
+  const { topics, assignments, contests, baseline, popularity, comparison: concentrationExample } = data.topicModel;
   const assigned = topics.reduce((total, topic) => total + topic.entries, 0);
   const topicChart = $('#topic-chart');
   const phraseCanvas = $('#phrase-grid');
@@ -44,55 +44,54 @@
   const fmt = value => value.toFixed(3);
   const lerp = (a, b, t) => a + (b - a) * t;
   const clamp = x => Math.min(1, Math.max(0, x));
-  // NMF can split one idea into several topics. export_topics.py merges topics whose top
-  // terms share at least two content words, and the scores below count merged ideas.
-  const { ideas, baseline } = data.topicModel;
-  const ideaCounts = id => ideas[id].map(idea => idea.reduce((sum, topic) => sum + contests[id][topic], 0));
+  const percentage = value => (100 * value).toFixed(1) + '%';
+  const number = value => value.toLocaleString('en-US');
+  $('#scored-count').textContent = number(scoredIds.length);
+  $('#anchor-rank').textContent = Math.round(100 - neighbors.percentile) + '%';
   const largestShare = counts => Math.max(...counts) / counts.reduce((sum, count) => sum + count, 0);
-  // Divide by the log of the topic count before merging, so fewer ideas reads as more concentrated.
-  const concentration = (counts, topicCount = counts.length) => {
+  const concentration = counts => {
     const total = counts.reduce((sum, count) => sum + count, 0);
     const shares = counts.filter(count => count > 0).map(count => count / total);
-    return clamp(1 + shares.reduce((sum, share) => sum + share * Math.log(share), 0) / Math.log(topicCount));
+    return clamp(1 + shares.reduce((sum, share) => sum + share * Math.log(share), 0) / Math.log(contests['776'].length));
   };
-  const scoreContest = id => concentration(ideaCounts(id), contests[id].length);
-  const contestIds = Object.keys(contests);
-  const contestScores = contestIds.map(scoreContest).sort((a, b) => a - b);
+  const contestCounts = Object.values(contests);
+  const contestScores = contestCounts.map(concentration).sort((a, b) => a - b);
   const sortedQuantile = (values, fraction) => {
     const index = fraction * (values.length - 1);
     const low = Math.floor(index);
     return lerp(values[low], values[Math.ceil(index)], index - low);
   };
   const quantile = fraction => sortedQuantile(contestScores, fraction);
-  const mixedScores = baseline.map(draw => draw.concentration).sort((a, b) => a - b);
-  const mixedLargest = baseline.map(draw => draw.largest).sort((a, b) => a - b);
-  const mixedBand = [sortedQuantile(mixedScores, .05), sortedQuantile(mixedScores, .95)];
-  const roomScore = scoreContest('776');
-  const middleRange = `${quantile(.1).toFixed(2)} to ${quantile(.9).toFixed(2)}`;
-  const contestLargest = contestIds.map(id => largestShare(ideaCounts(id))).sort((a, b) => a - b);
-  const aboveMixed = contestScores.filter(score => score > mixedBand[1]).length / contestScores.length;
-  const mergedContests = contestIds.filter(id => ideas[id].some(idea => idea.length > 1)).length;
-  // In the living room, the idea that holds the largest topic: the husband working at home.
-  const remoteIdea = ideas['776'].find(idea => idea.includes(topics[0].id));
-  const remoteIds = new Set(remoteIdea.map(String));
-  const remoteShare = topics.filter(topic => remoteIds.has(String(topic.id)))
-    .reduce((sum, topic) => sum + topic.entries, 0) / assigned;
-  const phraseIds = ids.filter(id => phraseBins[id] !== '0');
-  const remotePhrase = phraseIds.filter(id => remoteIds.has(assignments[id])).length / phraseIds.length;
-  const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
-  const capital = word => word[0].toUpperCase() + word.slice(1);
-  const pct = value => Math.round(100 * value) + '%';
-  $('#largest-share').textContent = (100 * topics[0].entries / assigned).toFixed(1) + '%';
-  $('#remote-count').textContent = words[remoteIds.size];
-  $('#remote-share').textContent = (100 * remoteShare).toFixed(1) + '%';
-  $('#remote-phrase').textContent = pct(remotePhrase);
-  const belowRoom = contestScores.filter(score => score < roomScore).length / contestScores.length;
-  $('#merged-contests').textContent = mergedContests;
-  $('#mixed-draws').textContent = baseline.length;
-  $('#concentration-reading').textContent = `In the typical contest, the largest idea took ${pct(sortedQuantile(contestLargest, .5))} of captions. In the mixed samples it took ${pct(sortedQuantile(mixedLargest, .5))}. ${capital(pct(aboveMixed))} of contests score above 95% of the mixed samples. In those cartoons, readers clearly converge on the same ideas. The living room scores ${roomScore.toFixed(2)}, more concentrated than ${pct(belowRoom)} of contests.`;
-  $('#concentration-caveat').textContent = `The rest overlap with the mixed samples. Those cartoons drew a wide spread of ideas, or ideas our keyword rule could not tell apart.`;
+  const roomCounts = contests['776'];
+  const roomScore = concentration(roomCounts);
+  const middleRange = `${quantile(.1).toFixed(3)} to ${quantile(.9).toFixed(3)}`;
+  $('#assigned-count').textContent = number(assigned);
+  $('#unassigned-count').textContent = `${number(phrase.total - assigned)} entries (${percentage(1 - assigned / phrase.total)})`;
+  $('#largest-share').textContent = percentage(largestShare(roomCounts));
+  $('#concentration-contest-count').textContent = number(contestScores.length);
+  $('#concentration-reading').textContent = `Nearly half the real contests (${baseline.above} of ${contestScores.length}) landed to the right of the dashed line. Just 5 of ${baseline.draws} samples of captions mixed across cartoons clustered that strongly.`;
+  const rate = topic => 100 * topic.favorites / topic.entries;
+  const pandemic = topics[0];
+  const garage = topics.find(t => t.id === 6);
+  $('#garage-quote').textContent = '“' + garage.quote + '”';
+  $('#favorite-counts').textContent = `The garage theme had ${garage.favorites} favorites, including that one. The pandemic theme had ${pandemic.favorites}, more than any other theme.`;
+  $('#odds-example').textContent = `It took ${number(pandemic.entries)} pandemic captions to get those ${pandemic.favorites} favorites. The garage theme got its ${garage.favorites} from just ${number(garage.entries)} entries.`;
+  $('#odds-reveal').textContent = `The pandemic theme goes from first to last. Just ${rate(pandemic).toFixed(1)}% of its entries made the cut. For garage jokes it was ${rate(garage).toFixed(1)}%, nearly three times as often.`;
+  const eligible = Object.keys(popularity.rates);
   const concentrationCaption = $('#concentration-caption');
-  concentrationCaption.textContent = `Each bar counts contests. The gray band holds 90% of the mixed samples. The rust line marks the living room at ${roomScore.toFixed(2)}.`;
+  concentrationCaption.textContent = 'Each bar counts contests. The dashed line marks the cutoff for the top 5% of mixed samples.';
+  const concentrationMarker = $('#concentration-marker');
+  const concentrationDetail = $('#concentration-detail');
+  const exampleId = concentrationExample.contest;
+  const exampleCounts = contests[exampleId];
+  const exampleScore = concentration(exampleCounts);
+  $('#piano-largest-share').textContent = percentage(largestShare(exampleCounts));
+  $('#room-largest-share').textContent = percentage(largestShare(roomCounts));
+  $('#concentration-contest').textContent = '#' + exampleId;
+  concentrationMarker.addEventListener('click', () => {
+    concentrationMarker.focus({preventScroll: true});
+    concentrationDetail.showModal();
+  });
   function ease(value) {
     const t = clamp(value);
     return t * t * (3 - 2 * t);
@@ -101,24 +100,29 @@
   const phraseStages = [
     ['decision', 'Exact phrase matches', '1 dot = 1 caption'],
     ['what-did-the-count-miss', 'With “works from home”', '1 dot = 1 caption'],
-    ['caption-space', 'Three captions, three topics', 'Topic weight, √ scale'],
-    ['all-captions', 'Every caption, three topics', '1 dot = 1 caption'],
-    ['topic-distribution', 'Living-room topics', 'Number of entries'],
-    ['topic-shares', 'Living-room topics', 'Share of assigned entries'],
+    ['caption-space'],
+    ['all-captions'],
+    ['topic-distribution', 'Living-room themes', 'Number of entries'],
+    ['topic-shares', 'Living-room themes', 'Share of assigned entries'],
     ['topic-concentration', 'Idea concentration', `Across ${contestScores.length} contests`],
-    ['theme-odds', 'Living-room topics', 'Top 10% within topic']
+    ['theme-odds', 'Reader favorites', 'Number in the top 10%'],
+    ['theme-rates', 'Reader favorites', 'Share of each theme · tick = 10%'],
+    ['largest-vs-rest', 'Reader favorites', '1 dot = 1 contest']
   ];
+  const topicSharesFrame = phraseStages.findIndex(([id]) => id === 'topic-shares');
   const concentrationFrame = phraseStages.findIndex(([id]) => id === 'topic-concentration');
-  const favoritesFrame = phraseStages.length - 1;
+  const favoritesFrame = phraseStages.findIndex(([id]) => id === 'theme-odds');
+  const ratesFrame = phraseStages.findIndex(([id]) => id === 'theme-rates');
+  const comparisonFrame = phraseStages.findIndex(([id]) => id === 'largest-vs-rest');
   const scoringStages = [
     ['compare-directions', 'Comparing two captions', 'Cosine similarity'],
-    ['caption-similarity', 'Caption similarity', '7,540 other scored captions',
+    ['caption-similarity', 'Caption similarity', number(scoredIds.length - 1) + " other scored captions",
       'The <b>ten closest matches</b> to our opening line sit on the right.'],
     ['a2-examples', 'Ten closest matches', 'Similarity',
       'Each row has ten matches. The black tick marks their average.'],
-    ['originality-score', 'Originality', '7,541 scored captions',
+    ['originality-score', 'Originality', number(scoredIds.length) + " scored captions",
       'Originality = 1 − average similarity to the ten closest matches.'],
-    ['a2-bet', 'Originality groups', '754 or 755 per group',
+    ['a2-bet', 'Originality groups', `${Math.min(...groups_776.size)}–${Math.max(...groups_776.size)} per group`,
       'Compare the <b>most familiar</b> and <em>most original</em> tenths.']
   ];
   const scoringStart = phraseStages.length;
@@ -150,7 +154,7 @@
       caption.textContent = $('#embedding-note').textContent;
     } else {
       caption.innerHTML = index === scoringStages.length - 1 && bet
-        ? '<b>80 familiar</b> and <em>67 original</em> captions reached the top tenth.'
+        ? `<b>${groups_776.hits[0]} familiar</b> and <em>${groups_776.hits[9]} original</em> captions reached the top tenth.`
         : note;
     }
     $('#paper').classList.toggle('exploring', index === 0);
@@ -158,41 +162,64 @@
     displayed = index;
   }
 
-  const percentage = value => (100 * value).toFixed(1) + '%';
-  const topKeywords = topic => topic.keywords.slice(0, 3).join(' · ');
+  const pianoTopicLabels = {
+    piano: 'Piano man and piano tuner', play: 'Play it again, Sam',
+    know: 'Do you know the meaning of life?', mountain: 'Climb every mountain',
+    request: 'Song requests', tune: 'Tuning the piano',
+    music: 'The Sound of Music', high: 'Hitting a high note'
+  };
+  const exampleTotal = exampleCounts.reduce((sum, count) => sum + count, 0);
+  const exampleTopics = concentrationExample.keywords.map((terms, i) => ({
+    entries: exampleCounts[i], label: pianoTopicLabels[terms[0]] || terms.slice(0, 3).join(' · ')
+  })).sort((a, b) => b.entries - a.entries);
+  $('#concentration-topics').innerHTML = exampleTopics.map(({entries, label}) => {
+    const share = percentage(entries / exampleTotal);
+    return `<li style="--share:${share}"><span>${escape(label)}</span><b>${share}</b></li>`;
+  }).join('');
+  $('#concentration-detail-note').textContent = `Of ${number(concentrationExample.total)} captions, ${number(exampleTotal)} matched a theme. The biggest took ${percentage(largestShare(exampleCounts))} of those, compared with ${percentage(largestShare(roomCounts))} in the living room. That leaves the piano at ${exampleScore.toFixed(3)} on our concentration scale and the living room at ${roomScore.toFixed(3)}.`;
   const topicMembers = new Map(topics.map(topic => [String(topic.id), []]));
   ids.forEach(id => topicMembers.get(assignments[id])?.push(id));
-  topicChart.innerHTML = topics.map(topic => `
-    <button type="button" class="topic-row${remoteIds.has(String(topic.id)) ? ' remote' : ''}" aria-pressed="false">
-      <span title="${escape(topic.keywords.join(', '))}">${escape(topKeywords(topic))}</span>
+  const mostFavorites = Math.max(...topics.map(topic => topic.favorites));
+  const rateMax = Math.ceil(Math.max(10, ...topics.map(rate)) / 5) * 5;
+  const topTerms = topic => topic.keywords.slice(0, 4).join(', ');
+  topicChart.innerHTML = `<div class="topic-bars" style="--bar-rows:${topics.length};--reference:${1000 / rateMax}%">${topics.map(topic => `
+    <button type="button" class="topic-row" aria-pressed="false">
+      <span title="${escape(topic.keywords.join(', '))}">${escape(topTerms(topic))}</span>
       <span class="topic-total"></span>
-      <span class="topic-track" aria-hidden="true" style="width:${100 * topic.entries / topics[0].entries}%">
-        <span style="width:${100 * topic.favorites / topic.entries}%"></span>
+      <span class="topic-track" aria-hidden="true" style="--size:${100 * topic.entries / topics[0].entries}%">
+        <span style="--count:${topic.favorites / mostFavorites};--rate:${rate(topic) / rateMax}"></span>
       </span>
-    </button>`).join('');
-  const topicRows = [...topicChart.children];
+    </button>`).join('')}</div>`;
+  const topicRows = [...topicChart.querySelectorAll('.topic-row')];
   const topicCaption = $('#topic-caption');
   const topicExample = $('#topic-example');
   function selectTopic(index) {
     topicRows.forEach((row, i) => row.setAttribute('aria-pressed', i === index));
     topicExample.textContent = '“' + topics[index].quote + '”';
   }
-  topicRows.forEach((row, index) => row.addEventListener('click', () => selectTopic(index)));
+  topicRows.forEach((row, i) => row.addEventListener('click', () => selectTopic(i)));
   selectTopic(0);
 
   function labelTopics(frame) {
-    const showingFavorites = frame === favoritesFrame;
-    topicChart.classList.toggle('show-favorites', showingFavorites);
-    topicChart.classList.toggle('show-remote', frame === 5);
+    const showingRates = frame === ratesFrame;
+    const showingCounts = frame === favoritesFrame;
+    const showingShares = frame === topicSharesFrame;
+    topicChart.classList.toggle('show-favorites', showingCounts || showingRates);
+    topicChart.classList.toggle('show-rates', showingRates);
     topics.forEach((topic, index) => {
-      const value = showingFavorites ? percentage(topic.favorites / topic.entries)
-        : frame === 5 ? percentage(topic.entries / assigned) : topic.entries.toLocaleString('en-US');
       const row = topicRows[index];
+      let value = number(topic.entries);
+      let summary = value + ' entries';
+      if (showingShares) {
+        value = percentage(topic.entries / assigned);
+        summary = value + ' of assigned entries';
+      } else if (showingCounts || showingRates) {
+        value = showingRates ? percentage(topic.favorites / topic.entries) : number(topic.favorites);
+        summary = `${topic.favorites} of ${number(topic.entries)} entries made the top tenth`;
+        if (showingRates) summary += ' (' + value + ')';
+      }
       row.querySelector('.topic-total').textContent = value;
-      const summary = showingFavorites ? value + ' in the top tenth (' + topic.favorites + ' of ' + topic.entries + ' entries)'
-        : frame === 5 ? value + ' of assigned entries' + (remoteIds.has(String(topic.id)) ? ', part of working at home' : '')
-        : value + ' entries';
-      row.setAttribute('aria-label', topic.keywords.slice(0, 3).join(', ') + '. ' + summary + '. Read a caption.');
+      row.setAttribute('aria-label', topTerms(topic) + '. ' + summary + '. Read a caption.');
     });
   }
 
@@ -281,12 +308,15 @@
     const topicTargets = [];
     topics.forEach((topic, index) => {
       const track = topicRows[index].querySelector('.topic-track').getBoundingClientRect();
+      // The dot animation always targets entry counts, even after resizing on the rates view.
+      const barWidth = topicChart.classList.contains('show-favorites')
+        ? track.width * topic.entries / topics[0].entries : track.width;
       const members = topicMembers.get(String(topic.id));
       // Pack each topic's dots into its bar before the solid fill appears.
       const stride = Math.max(1, Math.ceil(members.length / 3));
       members.forEach((id, rank) => {
         topicTargets[id] = {
-          x: track.left - box.left + track.width * (rank % stride + .5) / stride,
+          x: track.left - box.left + barWidth * (rank % stride + .5) / stride,
           y: track.top - box.top + track.height * (Math.floor(rank / stride) + .5) / 3
         };
       });
@@ -335,7 +365,7 @@
     return [Math.cos(theta), Math.sin(theta)*Math.cos(defaultPitch), -Math.sin(theta)*Math.sin(defaultPitch)]
       .map(v => v * length);
   }
-  // Act I places captions by their NMF weights on three of the six first-level topics.
+  // Act I places captions by their NMF weights on three of the eight themes.
   // A square-root scale keeps small weights visible. Axis k maps to x, y (up), z.
   const topicSpace = data.topicModel.space;
   const axisColors = [blue, '#b12024', '#ba7500'];
@@ -351,17 +381,13 @@
   }));
   const unassignedCloud = ids.filter(id => cloudXYZ[id] && topicSpace.strongest[id] === 'x');
   const mixedCaption = topicSpace.mix;
-  const axisList = topicSpace.axes.map(axis => axis.label.replaceAll(' · ', ', '));
-  const spaceLabel = `Three captions placed by their weights on three topics: ${axisList.join('; ')}. ` +
-    'A and B lie on the work-from-home axis, and C sits near the corner. Use the arrows below to read each caption.';
+  const [firstAxis, secondAxis, thirdAxis] = topicSpace.axes.map(axis => axis.label.replaceAll(' · ', ', '));
+  const spaceLabel = `The axes show “${firstAxis}”, “${secondAxis}” and “${thirdAxis}”. ` +
+    'A and B lie on the first axis, and C sits near the corner. Use the caption controls to read each example.';
   const cloudCount = cloudGroups.reduce((total, group) => total + group.members.length, unassignedCloud.length);
   const cloudLabel = `${cloudCount.toLocaleString('en-US')} captions placed on the same three topic axes, ` +
-    'colored by their strongest of the six topics. Captions line up along the axes.';
-  $('#term-count').textContent = topicSpace.terms.toLocaleString('en-US');
+    'colored by their assigned theme. Gray includes other themes and weak matches.';
   $('#mixed-caption').textContent = '“' + mixedCaption.caption + '”';
-  $('#full-grid-caption').innerHTML = 'Color = strongest of six topics ' +
-    topicSpace.axes.map((axis, k) => `<span class="topic-key" style="--key:${axisColors[k]}">${escape(axis.label)}</span>`).join('') +
-    `<span class="topic-key" style="--key:${otherTopics}">other three</span>`;
 
   const exampleColors = [ink, blue, orange];
   const spaceDots = dotData.vectorExamples.map(({id, text}, i) => ({
@@ -811,11 +837,8 @@
     const ceiling = Math.ceil(Math.max(...concentrationBins) / 20) * 20;
     const x = value => left + width * value / concentrationMax;
     const y = count => bottom - (bottom - top) * count / ceiling;
+    concentrationMarker.style.inset = `${top}px auto ${h - bottom}px ${x(exampleScore)}px`;
 
-    // Where 90% of the mixed samples fall: captions from different cartoons share no idea.
-    ctx.fillStyle = '#e4e5e1';
-    ctx.fillRect(x(mixedBand[0]), top, x(mixedBand[1]) - x(mixedBand[0]), bottom - top);
-    text('Mixed', x(mixedBand[1]) - 4, top + 13, '#6b6d69', 'right', '11px DM, sans-serif');
     for (const tick of [0, ceiling / 2, ceiling]) {
       text(String(tick), left - 8, y(tick) + 4, ink, 'right');
       line(left, y(tick), right, y(tick), tick === 0 ? ink : '#d1d1cc');
@@ -824,9 +847,14 @@
     concentrationBins.forEach((count, i) => {
       if (count) ctx.fillRect(left + i * binWidth + 1, y(count), binWidth - 2, bottom - y(count));
     });
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    line(x(baseline.limit), top, x(baseline.limit), bottom, ink, 2);
+    ctx.restore();
     const marker = x(roomScore);
     line(marker, top, marker, bottom, paper, 4);
     line(marker, top, marker, bottom, orange, 2);
+    text('Living room', marker + 5, 11, orange, 'left', '600 12px DM, sans-serif');
     const tenths = Math.round(concentrationMax * 10);
     for (let i = 0; i <= tenths; i++) {
       if (tenths > 6 && i % 2 && i !== tenths) continue;
@@ -837,25 +865,99 @@
     text('More concentrated', right, h - 8, ink, 'right');
   }
 
+  // One paired comparison per contest, on identical percentage scales.
+  let selectedContest = '776';
+  const comparisonCaption = $('#comparison-caption');
+  const contestButtons = [...document.querySelectorAll('[data-contest]')];
+  const picker = $('#contest-picker');
+  for (const id of eligible) picker.add(new Option('Contest #' + id, id));
+  const contestPoints = [];
+  function highlightContest(id) {
+    selectContest(id);
+    changeStage(comparisonFrame, true);
+  }
+  picker.addEventListener('change', () => highlightContest(picker.value));
+  phraseCanvas.addEventListener('click', event => {
+    if (phraseDisplayed !== comparisonFrame) return;
+    const box = phraseCanvas.getBoundingClientRect();
+    let nearest, distance = 18;
+    for (const point of contestPoints) {
+      const d = Math.hypot(point.x - (event.clientX - box.left), point.y - (event.clientY - box.top));
+      if (d < distance) { nearest = point.id; distance = d; }
+    }
+    if (nearest) highlightContest(nearest);
+  });
+  function selectContest(id) {
+    selectedContest = id;
+    const {largest, rest} = popularity.rates[id];
+    picker.value = id;
+    $('#contest-result').textContent = `${largest.toFixed(1)}% in the largest theme vs. ${rest.toFixed(1)}% in the others combined.`;
+    for (const button of contestButtons) {
+      if (button.dataset.contest !== 'random') button.setAttribute('aria-pressed', button.dataset.contest === id);
+    }
+  }
+  selectContest(selectedContest);
+  contestButtons.forEach(button => button.addEventListener('click', () => {
+    let id = button.dataset.contest;
+    if (id === 'random') {
+      const others = eligible.filter(cid => cid !== selectedContest);
+      id = others[Math.floor(Math.random() * others.length)];
+    }
+    highlightContest(id);
+  }));
+
+  function drawComparison(w, h) {
+    const left = 39, right = w - 15, top = 26, bottom = h - 46;
+    const x = rate => lerp(left, right, rate / 20);
+    const y = rate => lerp(bottom, top, rate / 20);
+    const font = '600 13px DM, sans-serif';
+    text('Largest theme', left, 8, ink, 'left', font);
+    text('Other themes combined', (left + right) / 2, h - 7, ink, 'center', font);
+    for (const tick of [0, 5, 10, 15, 20]) {
+      line(left, y(tick), right, y(tick), '#deded9');
+      line(x(tick), top, x(tick), bottom, '#deded9');
+      text(tick + '%', left - 6, y(tick), ink, 'right');
+      text(tick + '%', x(tick), bottom + 15, ink, 'center');
+    }
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    line(left, bottom, right, top, ink, 1.4);
+    ctx.restore();
+    contestPoints.length = 0;
+    layer(.42, () => {
+      for (const id of eligible) {
+        const {largest, rest} = popularity.rates[id];
+        contestPoints.push({id, x: x(rest), y: y(largest)});
+        circle(x(rest), y(largest), w < 400 ? 2.5 : 3.2, blue);
+      }
+    });
+    const {largest, rest} = popularity.rates[selectedContest];
+    circle(x(rest), y(largest), 7, paper);
+    circle(x(rest), y(largest), 5, orange);
+  }
+
   function paintPhrase() {
     const {grid, w, h} = phraseLayout;
     ctx = phraseContext;
     ctx.clearRect(0,0,w,h);
     const frame = Math.min(scoringStart - 1, Math.round(position));
     const showingConcentration = frame === concentrationFrame;
+    const showingComparison = frame === comparisonFrame;
+    const showingBars = frame >= 4 && !showingConcentration && !showingComparison;
     if (frame !== phraseDisplayed) {
-      const [, title, unit] = phraseStages[frame];
+      const [, title = '', unit = ''] = phraseStages[frame];
       $('#phrase-mode').textContent = title;
       $('#phrase-unit').textContent = unit;
       $('#phrase-caption').hidden = frame > 1;
-      controls.hidden = frame !== 2;
-      $('#full-grid-caption').hidden = frame !== 3;
-      topicCaption.hidden = frame < 4 || showingConcentration;
+      topicCaption.hidden = !showingBars;
+      comparisonCaption.hidden = !showingComparison;
+      phraseCanvas.classList.toggle('pick-contest', showingComparison);
       concentrationCaption.hidden = !showingConcentration;
+      concentrationMarker.hidden = !showingConcentration;
       $('#phrase-paper').classList.toggle('exploring', frame === 2 || frame === 3);
-      if (frame >= 4 && !showingConcentration) labelTopics(frame);
-      phraseCanvas.setAttribute('aria-label', showingConcentration ?
-        `Histogram of idea concentration across ${contestScores.length} contests. The middle 80% range from ${middleRange}. 90% of mixed samples fall between ${mixedBand[0].toFixed(2)} and ${mixedBand[1].toFixed(2)}. Contest 776 has a score of ${roomScore.toFixed(2)}.` : [
+      if (showingBars) labelTopics(frame);
+      phraseCanvas.setAttribute('aria-label', showingComparison ? $('#popularity-reading').textContent : showingConcentration ?
+        `Histogram of idea concentration across ${contestScores.length} contests. The middle 80% range from ${middleRange}. The mixed-sample cutoff is ${baseline.limit.toFixed(3)}. The living room scores ${roomScore.toFixed(3)}. The mountaintop piano scores ${exampleScore.toFixed(3)}.` : [
         '970 of 7,580 entries contain working from home.',
         'Zoomed view showing all 72 additional matches for works from home in rust.',
         spaceLabel,
@@ -863,10 +965,14 @@
       ][Math.min(3, frame)]);
       phraseDisplayed = frame;
     }
-    const chartOpacity = showingConcentration ? 0 : ease((position - 3.78) / .22);
+    const chartOpacity = showingBars ? ease((position - 3.78) / .22) : 0;
     topicChart.style.opacity = chartOpacity;
     topicChart.inert = chartOpacity < .95;
     phraseCanvas.setAttribute('aria-hidden', chartOpacity >= .95);
+    if (showingComparison) {
+      drawComparison(w, h);
+      return;
+    }
     if (showingConcentration) {
       drawConcentration(w, h);
       return;
@@ -1034,8 +1140,9 @@
   betButtons.forEach(button => button.addEventListener('click', () => {
     bet = button.dataset.bet;
     betButtons.forEach(el => el.setAttribute('aria-pressed', el === button));
+    const result = i => `${groups_776.hits[i]} out of ${groups_776.size[i]} (${percentage(groups_776.hits[i] / groups_776.size[i])})`;
     $('.bet-result').textContent = (bet === 'familiar' ? 'You got it. ' : '') +
-      'The most familiar group had 80 favorites out of 754 entries (10.6%). The most original had 67 out of 755 (8.9%). That’s a small difference in this cartoon. What happens when we include the groups in between?';
+      `In the most familiar group, ${result(0)} made the top tenth. In the most original, ${result(9)}. Familiar wins, but barely. Does that hold for the other cartoons?`;
     displayed = -1;
     changeStage(passages.length - 1);
   }));

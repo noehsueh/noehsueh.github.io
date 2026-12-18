@@ -1,10 +1,10 @@
 contest_id,caption,measure,originality_percentile,closest_match,similarity,rating_percentile
-776,Matt's raised working from home to a new level.,svd,19.4006,"Well, Matt has certainly raised working at home to a new level.",0.999593,88.3824
-776,Matt's raised working from home to a new level.,tfidf,9.29128,"Well, Matt has certainly raised working at home to a new level.",0.683888,88.3824
-776,Matt's raised working from home to a new level.,minilm,4.16887,"Well, Matt has certainly raised working at home to a new level.",0.948163,88.3824
-776,"He hasn't proposed yet, but he did give me a written estimate.",svd,17.5574,Yep! How did anything ever get done before apps?,0.97757,100
-776,"He hasn't proposed yet, but he did give me a written estimate.",tfidf,89.8773,It's only an estimate.,0.335587,100
+776,Matt's raised working from home to a new level.,svd,20.7958,"Well, Matt has certainly raised working at home to a new level.",0.999603,88.3824
+776,Matt's raised working from home to a new level.,tfidf,9.48924,"Well, Matt has certainly raised working at home to a new level.",0.683888,88.3824
+776,Matt's raised working from home to a new level.,minilm,4.16887,"Well, Matt has certainly raised working at home to a new level.",0.948164,88.3824
+776,"He hasn't proposed yet, but he did give me a written estimate.",svd,15.7958,He did his own research.,0.978205,100
+776,"He hasn't proposed yet, but he did give me a written estimate.",tfidf,89.6001,It's only an estimate.,0.335587,100
 776,"He hasn't proposed yet, but he did give me a written estimate.",minilm,92.533,Do I get a free estimate?,0.480704,100
-776,"I hid the carburetor in the freezer, as a little joke to myself",svd,6.16629,"Yo, Dollface. Put a little luster on that cluster.",0.998307,94.808
-776,"I hid the carburetor in the freezer, as a little joke to myself",tfidf,94.2062,I think it’s the carburetor,0.204124,94.808
+776,"I hid the carburetor in the freezer, as a little joke to myself",svd,7.45358,"Yo, Dollface. Put a little luster on that cluster.",0.998175,94.808
+776,"I hid the carburetor in the freezer, as a little joke to myself",tfidf,94.2457,I think it’s the carburetor,0.204124,94.808
 776,"I hid the carburetor in the freezer, as a little joke to myself",minilm,95.7388,I think it’s the carburetor,0.586171,94.808

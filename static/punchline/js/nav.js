@@ -1,4 +1,4 @@
-/* Masthead: contents menu, reading progress, active chapter and links into closed FAQ notes. */
+/* Masthead: contents menu, reading progress, active chapter and links into closed method notes. */
 (() => {
   const {$, all} = window.Story;
 

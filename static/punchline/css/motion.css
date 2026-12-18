@@ -13,8 +13,7 @@ img.motion-hidden{opacity:0}
 .motion-mark span{position:absolute;left:12px;top:12px;padding:2px 7px 3px;background:var(--paper);border-radius:3px}
 .motion-mark.flip span{left:auto;right:12px}
 @keyframes motion-ring{from{transform:scale(1);opacity:1}to{transform:scale(3.4);opacity:0}}
-@media print{.motion-video,.motion-toggle,.motion-flyer,.motion-fx{position:fixed;inset:0;width:100%;height:100%;z-index:79;pointer-events:none}
-.motion-mark{display:none}img.motion-hidden{opacity:1}}
+@media print{.motion-video,.motion-toggle,.motion-flyer,.motion-fx,.motion-mark{display:none}img.motion-hidden{opacity:1}}
 :is(.drawing,#ideas .a2-cartoon,#act3 .a3-cartoon,#act3 .motion-frame) .motion-toggle svg{width:12px;height:14px}
 #ideas .a2-park-cards .motion-ball{width:20px;height:20px;flex:none;vertical-align:-5px;margin-right:7px;transition:transform .25s}
 #ideas .a2-park-cards button:hover .motion-ball{transform:translateY(-3px) rotate(40deg) scale(1.15)}
@@ -29,16 +28,6 @@ img.motion-hidden{opacity:0}
 #act3 .a3-cartoon .motion-video,.motion-frame .motion-video{height:auto}
 .motion-frame{position:relative;display:block;width:min(100%,420px);margin:0 auto}
 .motion-frame img{display:block;width:100%!important}
-#act3 .a3-marker{animation:motion-run 1.5s cubic-bezier(.3,.1,.2,1) both}
-#act3 .a3-marker span{animation:motion-fade .4s 1.2s both}
-#act3 .a3-track-dot{animation:motion-run 1.4s cubic-bezier(.3,.1,.2,1) both}
-@keyframes motion-run{from{left:0}}
-@keyframes motion-fade{from{opacity:0}}
-
-/* Charts that build up as the reader reaches them */
-#ideas .a2-grow{transform-box:fill-box;transform-origin:bottom;animation:motion-grow .8s cubic-bezier(.2,.8,.3,1) both}
-@keyframes motion-grow{from{transform:scaleY(0)}}
-@media(prefers-reduced-motion:reduce){#ideas .a2-grow,#act3 .a3-marker,#act3 .a3-marker span,#act3 .a3-track-dot{animation:none}}
 
 .motion-ball-flyer{z-index:95}
 #ideas .a2-park-cards button[aria-pressed=true]:not([data-flying]) .motion-ball{transform:none}

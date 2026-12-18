@@ -1,0 +1,95 @@
+name: Sync Punchline from the course repository
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_revision:
+        description: Commit published by the course workflow
+        type: string
+  schedule:
+    - cron: '4-59/5 * * * *'
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: punchline-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Copy the published website into the Hugo static directory
+        id: sync
+        env:
+          EXPECTED_REVISION: ${{ inputs.source_revision }}
+          COURSE_PAGES: https://epfl-ada.github.io/ada2026-ada-2026-project-group-95
+        run: |
+          set -euo pipefail
+          destination=static/punchline
+          work_dir=$(mktemp -d)
+          trap 'rm -rf -- "$work_dir"' EXIT
+
+          if [[ -n "$EXPECTED_REVISION" && ! "$EXPECTED_REVISION" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::The requested course revision is invalid."
+            exit 1
+          fi
+
+          revision=
+          for attempt in {1..12}; do
+            cache_key="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$attempt"
+            revision=$(curl --fail --silent --show-error --max-time 30 \
+              "$COURSE_PAGES/web/source-revision.txt?$cache_key") || revision=
+            if [[ "$revision" =~ ^[0-9a-f]{40}$ ]] &&
+              [[ -z "$EXPECTED_REVISION" || "$revision" == "$EXPECTED_REVISION" ]]; then
+              break
+            fi
+            revision=
+            sleep 10
+          done
+          if [[ -z "$revision" ]]; then
+            echo "::error::The requested course revision is unavailable on GitHub Pages."
+            exit 1
+          fi
+
+          if [[ "$revision" != "$(cat "$destination/source-revision.txt" 2>/dev/null || true)" ]]; then
+            curl --fail --silent --show-error --retry 3 --retry-delay 2 --max-time 90 \
+              "$COURSE_PAGES/punchline.tar.gz?$cache_key" --output "$work_dir/story.tar.gz"
+            mkdir "$work_dir/site"
+            python3 - "$work_dir" <<'PY'
+          import sys
+          import tarfile
+          from pathlib import Path
+
+          work_dir = Path(sys.argv[1])
+          with tarfile.open(work_dir / "story.tar.gz") as archive:
+              members = archive.getmembers()
+              if any(not (entry.isfile() or entry.isdir()) for entry in members):
+                  raise SystemExit("The story archive contains a non-static file.")
+              archive.extractall(work_dir / "site", filter="data")
+          PY
+            test "$(cat "$work_dir/site/source-revision.txt")" = "$revision"
+            test -s "$work_dir/site/index.html"
+            test -s "$work_dir/site/js/content.js"
+            rsync -a --delete "$work_dir/site/" "$destination/"
+            git add -A -- "$destination"
+            git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "Sync Punchline from course revision ${revision:0:7}"
+            git push origin HEAD:main
+          fi
+
+          live_revision=$(curl --fail --silent --show-error --max-time 30 \
+            "https://noehsueh.github.io/punchline/source-revision.txt?$cache_key") || live_revision=
+          if [[ "$live_revision" != "$revision" ]]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+      # Commits made by GITHUB_TOKEN do not trigger the push workflow.
+      - name: Run the Hugo deployment
+        if: steps.sync.outputs.deploy == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main

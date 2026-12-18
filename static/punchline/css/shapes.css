@@ -48,6 +48,10 @@
 .case-text blockquote { border-top:1px solid #b5b5ae; margin:0; padding:.7em 0; font:italic 400 clamp(1.18rem,2vw,1.4rem)/1.3 var(--serif); }
 .case-text small { display:block; margin-top:.55em; color:#4c4c49; font:500 .8rem/1.45 var(--sans); }
 .case-text p { margin:.6em 0 0; font:400 1.08rem/1.55 var(--serif); }
+.case-why { margin-top:.7rem; padding:1.1rem 1.2rem 1.2rem; background:var(--soft); border-left:3px solid var(--blue); }
+.case-why h5 { margin:.35em 0 0; font:600 1.4rem/1.2 var(--serif); letter-spacing:-.02em; }
+.case-why p { margin-top:.5em; }
+.case-why .case-caution { margin-top:.8em; font:450 .86rem/1.5 var(--sans); color:#4c4c49; }
 #act2 details { border-block:1px solid #aaa; margin:1.5rem auto; padding:1rem 0; }
 #act2 summary,.return-link { cursor:pointer; font:600 1rem/1.55 var(--sans); color:var(--blue); }
 #act2 details p { font:400 1rem/1.6 var(--sans); }
@@ -70,3 +74,6 @@
   #case-study > div,.profile .trend { animation:ink-in .45s ease-out; }
   @keyframes ink-in { from{opacity:.25;transform:translateY(5px)} to{opacity:1;transform:none} }
 }
+
+#act2 .reference-line { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 4 5; fill: none; }
+#act2 .freezer-quote { margin: 1rem 0; padding: .45em 1em; border-left: 3px solid var(--blue); font-style: italic; }
