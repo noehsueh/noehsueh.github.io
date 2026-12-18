@@ -92,16 +92,15 @@ assert len(story['peaks']['positions']) == len(inverted['svd']) == 155
 assert round(median(story['peaks']['positions']), 1) == 32.7
 assert Counter(r['shape'] for r in story['fits']) == story['shapes']
 assert len(story['fits']) == story['profiles']['svd']['count'] == 376
-assert len(story['cases']) == 5
+assert len(story['cases']) == 4
 # The notes beside the cartoons say which shapes change under MiniLM.
 assert {row['contest_id']: row['shape'] for row in curves if row['measure'] == 'minilm' and row['contest_id'] in story['cases']} == {
-    '803': 'Falling', '558': 'Falling', '776': 'Inverted U', '837': 'Inverted U', '606': 'Rising'}
-with (WEB / 'sources/case_837.csv').open() as stream:
-    crossword = list(csv.DictReader(stream))
-assert {row['shape'] for row in story['fits'] if str(row['id']) in story['cases']} == set(story['shapes'])
+    '803': 'Falling', '558': 'Falling', '776': 'Inverted U', '606': 'Rising'}
+# One example per shape, except U-shaped, which is too rare for a case study.
+assert {row['shape'] for row in story['fits'] if str(row['id']) in story['cases']} == set(story['shapes']) - {'U-shaped'}
 for cid, example in story['cases'].items():
     assert (WEB / 'assets/images' / ('room.jpg' if cid == '776' else f'{cid}.jpg')).is_file()
-    quotes = crossword if cid == '837' else [r for r in table('cases') if r['contest_id'] == cid]
+    quotes = [r for r in table('cases') if r['contest_id'] == cid]
     assert len(quotes) == len(example['lines']) == 3
     for quote, result in zip(quotes, example['lines']):
         assert result['caption'] == quote['caption']

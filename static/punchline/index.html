@@ -8,10 +8,10 @@
 <link rel="icon" href="assets/images/mark.svg">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/bodoni-moda-latin-standard-normal.woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css?v=67776f94">
-<link rel="stylesheet" href="css/act1.css?v=cb9ce06f">
+<link rel="stylesheet" href="css/act1.css?v=bee4f62f">
 <link rel="stylesheet" href="css/act2.css?v=5242e354">
-<link rel="stylesheet" href="css/shapes.css?v=6f2ab3b6">
-<link rel="stylesheet" href="css/act3.css?v=de32ed34">
+<link rel="stylesheet" href="css/shapes.css?v=818e2e35">
+<link rel="stylesheet" href="css/act3.css?v=deb6b0e9">
 <link rel="stylesheet" href="css/motion.css?v=d3473881">
 </head>
 <body>
@@ -39,11 +39,9 @@
       <div class="deck" id="introduction" tabindex="-1">
         <p>An ordinary living room, with one rather unusual detail: a car on a lift. A mechanic is working underneath it, and nobody on the sofa seems especially bothered.</p>
         <p>One of them is about to say something. Maybe she’ll explain how the car got there. Maybe she’ll offer her guest another cup of tea. Either way, you have one line. What would you have her say?</p>
-        <p>That’s the challenge <i>The New Yorker</i> gives its readers each week. Thousands of people see the same drawing, submit their captions, and rate each other’s lines.</p>
-        <p>We analyzed more than two million captions across 376 contests. Which ideas do people keep coming back to? Does thinking differently make a joke funnier?</p>
-        <p>Before you scroll, try writing a caption for this cartoon. Keep it handy. We’ll explore what others wrote, see how readers responded, and return to your caption at the end.</p>
+        <p>That’s the challenge <i>The New Yorker</i> gives its readers each week. Thousands send in a line for the same drawing and rate each other’s. We looked at 2.15 million entries across 376 contests to see what happens when someone else thinks of your joke. <strong>Should you send it in anyway?</strong></p>
+        <p>Write your caption before you scroll. We’ll come back to it at the end.</p>
       </div>
-      <p class="deck">When <i>The New Yorker</i> asked its readers, thousands sent in a line. We looked at 2.15 million entries across 376 cartoons to find out what happens when someone else thinks of your joke. <strong>Should you send it in anyway?</strong></p>
     </div>
     <div class="studio">
       <div class="drawing">
@@ -114,17 +112,9 @@
       <div class="embedding-step" id="caption-space">
         <h3>How do you count a joke?</h3>
         <p>Reduce “working” to “work” and drop common words like “from” and “his.” Now “working from home” and “brings his work home” share the pair <i>work home</i>.</p>
-        <p>We use TF–IDF to weight words and word pairs, then NMF to find eight themes. Each axis shows how strongly a caption matches one theme.</p>
-        <p>Use the arrows below to compare captions or drag to rotate the plot.</p>
-        <div id="space-controls">
-          <button type="button" aria-label="Previous caption">←</button>
-          <span id="vector-quote" aria-live="polite"></span>
-          <button type="button" aria-label="Next caption">→</button>
-        </div>
-      </div>
-      <div class="embedding-step" id="all-captions">
-        <p>Now put the other captions on the same plot. Find the circled dot.</p>
-        <p><i id="mixed-caption"></i> borrows from two themes. You can see it sitting between the axes that start with “love” and “work home.”</p>
+        <p>We use TF–IDF to weight words and word pairs, then NMF to find eight themes. Each axis shows how strongly a caption matches one of three themes. Drag to rotate the plot.</p>
+        <ul id="space-examples"></ul>
+        <p>Find the circled dot. <i id="mixed-caption"></i> borrows from two themes, so it sits between the axes that start with “love” and “work home.”</p>
         <p>For the bar chart, each caption goes to its strongest theme if the match clears a minimum threshold. Gray dots are either unassigned or belong to one of the five themes off the axes.</p>
       </div>
       <div class="embedding-step" id="topic-distribution">
@@ -209,13 +199,9 @@
       </div>
       <div class="embedding-step" id="caption-similarity">
         <h3>Meet the neighbors</h3>
-        <p>Keep the “Yep” line. Which other captions sound the most like it?</p>
-        <p>We can compare <strong id="scored-count"></strong> entries this way, including many that didn’t fit a theme. The ten closest matches to “Yep” are in blue, crowded up against the right edge.</p>
+        <p>Keep the “Yep” line. We can compare <strong id="scored-count"></strong> entries this way, including many that didn’t fit a theme. Its ten closest matches fill the top row, labeled “Opening line.”</p>
         <details id="ten-matches"><summary>Read all ten matches</summary><ol></ol></details>
-      </div>
-      <div class="embedding-step" id="a2-examples">
-        <h3>Same words, same joke?</h3>
-        <p>Try the lift joke, then the one about the freezer. The tick on each row shows how close the ten nearest matches are, on average. Which joke would you expect to have more company?</p>
+        <p>Now try the lift joke, then the one about the freezer. The tick on each row shows how close the ten nearest matches are, on average. Which joke would you expect to have more company?</p>
         <div id="sample-matches"></div>
         <p>The freezer joke’s closest neighbor is “Yo, Dollface. Put a little luster on that cluster.” Read them again. The word doing all that work is <i>little</i>.</p>
       </div>
@@ -227,16 +213,6 @@
           <p class="score-equation"><small>Opening line · raw originality score</small><span id="originality-calculation"></span></p>
           <p><a href="#method-originality">How we scored originality</a></p>
         </details>
-      </div>
-      <div class="embedding-step" id="a2-bet">
-        <h3>Place your bet</h3>
-        <p>We sorted captions by originality and split them into ten groups, or deciles. Which end had more reader favorites in the living-room contest?</p>
-        <div class="choices" role="group" aria-label="Predict which end had more audience favorites">
-          <button data-bet="familiar">Most familiar</button>
-          <button data-bet="original">Most original</button>
-          <button data-bet="skip">Show me</button>
-        </div>
-        <div class="bet-result" aria-live="polite"></div>
       </div>
     </div>
   </div>
@@ -253,14 +229,14 @@
     <p>Cartoons © their artists and <i>The New Yorker</i>, animated here for a course project. Captions and ratings from the <a href="https://nextml.github.io/caption-contest-data/">Caption Contest dataset</a>.</p>
   </div>
 </footer>
-<script src="js/content.js?v=ddf340de"></script>
+<script src="js/content.js?v=4f74b3e4"></script>
 <script src="js/story.js?v=7f359c05"></script>
 <script src="js/motion.js?v=5a7e554c"></script>
 <script src="js/nav.js?v=19b0ca34"></script>
 <script src="js/act1.js?v=81a1df5f"></script>
-<script src="js/caption-dots.js?v=0e837271"></script>
+<script src="js/caption-dots.js?v=d16e5a44"></script>
 <script src="js/act2.js?v=a2481416"></script>
-<script src="js/shapes.js?v=260dd843"></script>
-<script src="js/act3.js?v=f73035bc"></script>
+<script src="js/shapes.js?v=3fb9a79b"></script>
+<script src="js/act3.js?v=ba969cfb"></script>
 </body>
 </html>

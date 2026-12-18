@@ -10,30 +10,11 @@
 #act3 p { margin: 1.2em 0; }
 #act3 .chapter p { margin: 1.4rem auto 0; }
 #act3 b, #act3 strong { font-weight: 700; }
-#act3 .a3-blue { color: var(--blue); }
-#act3 .a3-rust { color: var(--orange); }
 #act3 .a3-cartoon { width: min(90%, 560px); margin: 0 auto; }
 #act3 .a3-cartoon img { display: block; width: 100%; height: auto; }
 
 /* 1. Every caption in rating order */
-#act3 .a3-opening { width: 90%; max-width: 1170px; margin: clamp(4rem, 12svh, 8rem) auto 0; display: grid; grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr); gap: 8%; align-items: start; }
-#act3 .a3-paper { position: sticky; top: max(calc(var(--mast) + 12px), 20svh); margin: 24px 0 0; }
-#act3 .a3-plothead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-top: 3px double var(--rule); padding-top: 9px; font: 600 12px/1.4 var(--sans); letter-spacing: .06em; text-transform: uppercase; }
 #act3 #a3-unit { font-size: .92em; letter-spacing: .03em; text-align: right; }
-#act3 #a3-grid { display: block; width: 100%; height: clamp(270px, 42svh, 410px); margin: 16px auto; }
-#act3 .a3-paper figcaption { font: 500 17px/1.35 var(--sans); border-top: 1px solid; padding-top: 15px; min-height: 4.4rem; }
-#act3 .a3-paper figcaption b { color: var(--blue); }
-#act3 .a3-paper figcaption em { color: var(--orange); font-style: normal; font-weight: 700; }
-#act3 .a3-passages { font-size: clamp(18px, 1.52vw, 22px); line-height: 1.66; }
-#act3 .a3-step + .a3-step { margin-top: clamp(9rem, 38svh, 22rem); }
-#act3 .a3-step:last-child { padding-bottom: 12svh; }
-#act3 .a3-pair button { display: block; width: 100%; border-top: 1px solid #b4b1a7; padding: .62rem .35rem; text-align: left; font: italic 460 clamp(18px, 2.1vw, 25px)/1.25 var(--serif); }
-#act3 .a3-pair button:last-child { border-bottom: 1px solid #b4b1a7; }
-#act3 .a3-pair button:is(:hover, [aria-pressed=true]) { background: var(--soft); }
-#act3 .a3-pair [data-vote=still] b { color: var(--blue); }
-#act3 .a3-pair [data-vote=now] b { color: var(--orange); }
-#act3 .a3-verdict { min-height: 1.7em; }
-#act3 .a3-aside { font: 450 16px/1.55 var(--sans); border-left: 2px solid var(--blue); padding-left: 1em; }
 
 /* 2. Pick the winner */
 #act3 .a3-final { width: min(870px, calc(100% - 48px)); margin: clamp(4rem, 9vw, 8rem) auto 0; border-block: 1px solid var(--ink); padding-block: 2rem; }
@@ -106,16 +87,7 @@
 #act3 .a3-ending-actions button { background: var(--blue); color: white; }
 #act3 .a3-ending > .a3-last-status { text-align: center; min-height: 1.5em; font: 500 1rem/1.5 var(--sans); }
 
-@media (max-width: 900px) { #act3 .a3-opening { gap: 5%; } }
 @media (max-width: 740px), (max-width: 950px) and (orientation: portrait) {
-  #act3 .a3-opening { display: block; }
-  #act3 .a3-paper { top: var(--mast); margin-top: 0; padding: 10px 0; background: var(--paper); border-bottom: 1px solid #999; z-index: 2; }
-  #act3 .a3-plothead { font-size: 10px; border-top: 0; padding-top: 0; }
-  #act3 #a3-grid { height: clamp(170px, 27svh, 265px); margin: 8px auto; }
-  #act3 .a3-paper figcaption { padding: 0; border: 0; font-size: 14px; min-height: 2.8em; }
-  #act3 .a3-passages { padding-top: 2rem; }
-  #act3 .a3-step { scroll-margin-top: calc(27svh + 130px); }
-  #act3 .a3-step + .a3-step { margin-top: 34svh; }
   #act3 .a3-turn { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {
@@ -124,6 +96,5 @@
   #act3 .a3-cards button { min-height: 0; }
   #act3 .a3-answer { min-height: 44rem; }
 }
-@media (max-height: 550px) { #act3 .a3-opening { display: block; } #act3 .a3-paper { position: relative; top: auto; } }
 @media (prefers-reduced-motion: reduce) { #act3 #a3-final-chart g, #act3 #a3-final-chart g text { animation: none; } #act3 .a3-answer { transition: none; } }
 @media print { #act3 .a3-answer { opacity: 1; } }

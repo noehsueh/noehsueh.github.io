@@ -2,8 +2,8 @@
 #act2 { --chart:var(--blue); margin:0 auto; width:min(1100px,92%); }
 #act2 .story-column { max-width:610px; margin:2.4rem auto; font:400 clamp(1.16rem,2.25vw,1.42rem)/1.55 var(--serif); }
 #act2 h3 { font:500 clamp(2.5rem,5.4vw,4.3rem)/1.02 var(--display); letter-spacing:-.045em; margin:clamp(5rem,10vw,9rem) auto .5em; text-wrap:balance; }
-#act2 #do-familiar-captions-usually-do-better h3 { margin-top:1.4em; }
-#act2 .profile, .peak-plot { margin:2em auto; border-block:1px solid; padding:1.3rem 0; max-width:690px; }
+#act2 #a2-bet h3 { margin-top:1.4em; }
+#act2 .profile { margin:2em auto; border-block:1px solid; padding:1.3rem 0; max-width:690px; }
 #act2 .switch { display:flex; margin-bottom:1.5rem; }
 #act2 button { font:600 .9rem/1.25 var(--sans); min-height:44px; }
 #act2 .switch button { border:1px solid var(--blue); color:var(--blue); padding:.6em 1em; }
@@ -21,18 +21,18 @@
 #act2 .band { fill:var(--chart); opacity:.19; stroke:none; }
 #act2 circle { fill:var(--chart); }
 #act2 .profile circle { stroke:white; stroke-width:1; }
-#act2 .peak-plot .median { stroke:var(--orange); stroke-width:2; stroke-dasharray:4 4; }
-#act2 .peak-plot .direct { fill:var(--orange); }
 #act2 .chart-note { font:600 1rem/1.45 var(--sans); margin:1.3em 0 .4em; color:var(--chart); }
 #act2 .figure-label { font:650 .75rem/1.4 var(--sans); letter-spacing:.08em; text-transform:uppercase; }
 #act2 figcaption, .shape-key, .case-key { font:400 .88rem/1.5 var(--sans); color:#505050; }
-#act2 .peak-plot figcaption { margin-top:1em; }
 #act2 .shape-note { font:600 .96rem/1.5 var(--sans); margin:3.5em auto 1em; text-align:center; }
 .shape-selector { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); border-block:1px solid; }
 #act2 .shape-selector button { padding:1.1rem .6rem; border-bottom:4px solid transparent; font-weight:400; }
 .shape-selector button+button { border-left:1px solid #ddd; }
 #act2 .shape-selector [aria-pressed=true] { background:#edf1f3; border-bottom-color:var(--chart); }
-.shape-selector button:hover { background:#f5f4f0; }
+.shape-selector button:hover:not(:disabled) { background:#f5f4f0; }
+#act2 .shape-selector button:disabled { cursor:default; color:#77796f; }
+#act2 .profile.veiled #primary-chart, #act2 .profile.veiled .switch { filter:blur(7px); opacity:.35; pointer-events:none; }
+#act2 .profile #primary-chart, #act2 .profile .switch { transition:filter .6s, opacity .6s; }
 .shape-selector [data-shape="558"] { --chart:var(--orange); }
 .shape-selector span { display:block; font:600 clamp(1.05rem,2.25vw,1.65rem)/1.2 var(--serif); letter-spacing:-.03em; }
 #act2 .shape-selector .strand { stroke-width:.9; opacity:.16; }

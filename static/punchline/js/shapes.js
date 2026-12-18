@@ -17,9 +17,6 @@
     [776, 'Back in the living room', 'Two women chat on the sofa while a mechanic works on a car.',
       ['Many ways back to the sofa', `Bringing work home, running a tea room, sharing an office. The wording wanders, but every line gives the mechanic a reason to be here. Odd things can be funny when they still make sense together, which psychologists call <b>coherence</b> (${source('gorenz', 'Gorenz &amp; Schwarz, 2026')}).`,
         'The fitted curve moves less than two percentile points here. With MiniLM embeddings, the curve rises a little and then falls.']],
-    [837, 'A case for Watson', 'A detective in a checked cap examines a crossword with a magnifying glass while his companion looks on.',
-      ['Who’s wearing the hat?', `“Elementary” gives you Holmes at once. “The costumes” asks you to look again. What if these are two ordinary men who dressed up to solve a crossword? That extra step is one example of what humor researchers call <b>elaboration</b> (${source('wyer', 'Wyer &amp; Collins, 1992')}).`,
-        'The upturn is small. A different way of measuring originality turns this shallow U upside down.']],
     [606, 'Going my way?', 'A hitchhiker on a cloud sticks out a thumb as a plane passes.',
       ['Two worlds, one word', `“Grounded” is a family punishment and an airline problem. One word joins two worlds that rarely meet. The cloud-computing line stays with the cloud. This fits the <b>domains-interaction</b> view of humor (${source('hillson', 'Hillson &amp; Martin, 1994')}).`,
         'This is the only rising curve, and it rests on just 128 captions. A different sample could easily change it.']]
@@ -28,18 +25,26 @@
     const fit = fits.find(line => line.id === id);
     return {...fit, title, alt, reading, ...cases[id], family: fits.filter(line => line.shape === fit.shape)};
   });
-  const median = peaks.positions.slice().sort((a,b) => a-b)[Math.floor(peaks.positions.length / 2)];
+  // Every shape gets a tile. The U-shaped tile shows the curves without a separate case study.
+  const shapeOrder = ['Falling', 'Inverted U', 'Nearly flat', 'U-shaped', 'Rising'];
+  const families = Object.fromEntries(shapeOrder.map(shape => [shape, fits.filter(line => line.shape === shape)]));
   const pick = (key, names) => `<div class="switch" role="group" aria-label="${key === 'metric' ? 'Rating measure' : 'Originality measure'}">${Object.entries(names).map(([value,label],i) =>
     `<button data-${key}="${value}" aria-pressed="${!i}">${label}</button>`).join('')}</div>`;
   const band = 'Shading shows 95% bootstrap intervals for each dot. We resample whole contests.';
   $('#act2').innerHTML = `
-    <div class="story-column" id="do-familiar-captions-usually-do-better">
-      <h3>What about a little twist?</h3>
-      <p>What if the funniest captions are somewhere in the middle?</p>
-      <p>Each dot shows how one originality decile did across ${svd.count} contests and <strong>${count(svd.entries)} captions</strong>. We use rating percentiles so scores are comparable across contests. A caption at the 75th percentile did better than about three quarters of its contest.</p>
+    <div class="story-column" id="a2-bet">
+      <h3>Place your bet</h3>
+      <p>Sort each contest’s captions by originality and split them into ten groups, or deciles. Which end do readers rate higher?</p>
+      <div class="choices" role="group" aria-label="Predict which end readers rated higher">
+        <button data-bet="familiar">Most familiar</button>
+        <button data-bet="original">Most original</button>
+        <button data-bet="skip">Show me</button>
+      </div>
+      <p class="bet-result" aria-live="polite"></p>
+      <p>Each dot shows how one decile did across ${svd.count} contests and <strong>${count(svd.entries)} captions</strong>. We use rating percentiles so scores are comparable across contests. A caption at the 75th percentile did better than about three quarters of its contest.</p>
       <p>Look at the rightmost decile, then switch to “Share in the top 10%.” Does it fare any better by that measure?</p>
     </div>
-    <figure id="originality-bars" class="profile">
+    <figure id="originality-bars" class="profile veiled">
       ${pick('metric', {mean:'Mean rating percentile', hit_rate:'Share in the top 10%'})}
       <div id="primary-chart" aria-live="polite"></div>
       <figcaption>Each contest gets equal weight. ${band} <a href="#method-compare">How we compared contests</a></figcaption>
@@ -49,15 +54,16 @@
       <p>Could a few cartoons be pulling down that last dot? We fit a straight line to the relationship between ratings and originality in each contest.</p>
       <p>In <strong>${data.trend.falling} of ${svd.count} contests</strong>, the slope is negative. The relationship is small. From the 10th to the 90th percentile of originality, the fitted rating falls by ${Math.abs(data.trend.change.estimate).toFixed(1)} percentile points on average.</p>
       ${window.Story.tip(3)}
-      <p>But look at those first three dots again. A straight line can hide a little hill. Does a small twist help?</p>
+      <h3>What about a little twist?</h3>
+      <p>Look at those first three dots again. A straight line can hide a little hill. Does a small twist help?</p>
     </div>
     <section class="explorer" id="cartoon-shapes">
       <div class="story-column">
         <h3>One average, five shapes</h3>
-        <p>Let the line bend and we can look for a peak. Of the quadratic fits, ${examples[0].family.length} fall across the middle 80% of originality, ${svd.inverted} rise and then fall, and one rises throughout. That one involves a man on a cloud.</p>
-        <p>Once we account for how many contests we tested, only <strong>${peaks.significant}</strong> show clear evidence of both a rise and a fall.</p>
+        <p>Let the line bend and we can look for a peak. Of the quadratic fits, ${examples[0].family.length} fall across the middle 80% of originality, ${svd.inverted} rise and then fall, ${families['Nearly flat'].length} barely move, ${families['U-shaped'].length} dip and recover, and one rises throughout. That one involves a man on a cloud.</p>
+        <p>Where a peak shows up, it comes early, about a third of the way along. The climb is just <strong>${peaks.rise.toFixed(2)} rating percentile points</strong>, against a drop of <strong>${peaks.fall.toFixed(2)}</strong> on the other side. Once we account for how many contests we tested, only <strong>${peaks.significant}</strong> show clear evidence of both a rise and a fall.</p>
       </div>
-      <div class="shape-note">Pick a shape. We’ll show you one cartoon, three entries and our best guess at what’s going on.</div>
+      <div class="shape-note">Pick one of the four shapes with a case study to see a cartoon, three entries and our best guess at what’s going on. The U-shaped panel shows the curves only.</div>
       <div class="shape-selector" role="group" aria-label="Explore a fitted curve"></div>
       <p class="shape-key">Read from familiar to original, with higher ratings at the top. Each thin line is one contest. The bold line is the group average. All five panels show fitted ratings over the middle 80% of originality on the same scale.</p>
       <div id="case-study" aria-live="polite"></div>
@@ -67,20 +73,9 @@
         <p>The explanations beside the cartoons are our own readings, written after we saw the curves. The ratings can’t tell us what voters were thinking. <a href="#method-compare">How we fitted the curves</a> · <a href="#psychology">The psychology behind the shapes</a></p>
       </details>
     </section>
-    <div class="story-column" id="sweet-spot">
-      <h3>Is there a perfect twist?</h3>
-      <p>Take just the ${svd.inverted} curves that rise and fall. Put a dot where each one peaks. If a little originality helps, how little are we talking?</p>
-      <figure class="peak-plot">
-        <div class="figure-label">One dot per cartoon</div>
-        <div id="peak-chart"></div>
-        <figcaption>Fitted peak, by originality percentile. Half of the peaks fell between roughly the 23rd and 41st percentiles.</figcaption>
-      </figure>
-      <p>The typical peak comes about a third of the way along. And the climb to get there? Just <strong>${peaks.rise.toFixed(2)} rating percentile points</strong>, compared with a drop of <strong>${peaks.fall.toFixed(2)} points</strong> on the other side.</p>
-      <p>Before you rewrite your caption for half a point, there’s something we should check.</p>
-    </div>
     <div class="story-column" id="embedding-endnote">
       <h3>Did we put that hill there?</h3>
-      <p>Remember the carburetor in the freezer?</p>
+      <p>Before you rewrite your caption for half a point, remember the carburetor in the freezer?</p>
       <blockquote class="freezer-quote">“${safe(data.lift_freezer[1].caption)}”</blockquote>
       <p>With TF–IDF + SVD, the closest match is “${safe(freezer.svd.match)}” The two captions share <i>little</i>.</p>
       <p>Skip SVD and keep terms that appear even once. Now the closest match is “${safe(freezer.tfidf.match)}.” The freezer joke jumps from the <strong>${freezer.svd.rank}th percentile</strong> of originality to the <strong>${freezer.tfidf.rank}th</strong>.</p>
@@ -151,18 +146,21 @@
   }
 
   // One common scale for all 376 curves. Keep even the two very small contests in view.
-  function smallMultiple(example) {
-    const {family} = example;
+  function smallMultiple(family) {
     const coords = values => values.map((v,i)=>[5+i*10,53-(v-50)*3]);
-    const mean = example.values.map((_,i)=>family.reduce((sum,line)=>sum+line.values[i],0)/family.length);
+    const mean = family[0].values.map((_,i)=>family.reduce((sum,line)=>sum+line.values[i],0)/family.length);
     return `<svg viewBox="0 0 170 106" aria-hidden="true">
       ${path([[4,53],[166,53]],'rule')}
       ${family.map(f=>path(coords(f.values),'strand')).join('')}
       ${path(coords(mean))}</svg>`;
   }
-  $('.shape-selector').innerHTML = examples.map(({shape,family,id},i) =>
-    `<button data-shape="${id}" aria-controls="case-study"><span>${shape}</span>${smallMultiple(examples[i])}
-      <strong>${family.length}</strong> ${family.length===1?'contest':'contests'}</button>`).join('');
+  $('.shape-selector').innerHTML = shapeOrder.map(shape => {
+    const family = families[shape], example = examples.find(row => row.shape === shape);
+    const size = `<strong>${family.length}</strong> ${family.length===1?'contest':'contests'}`;
+    return example
+      ? `<button data-shape="${example.id}" aria-controls="case-study"><span>${shape}</span>${smallMultiple(family)}${size}</button>`
+      : `<button disabled title="Curves only. No case study for this shape."><span>${shape}</span>${smallMultiple(family)}${size}</button>`;
+  }).join('');
 
   function showCase(id) {
     const row = examples.find(d=>d.id===id);
@@ -194,25 +192,9 @@
   showCase(803);
   all('[data-shape]').forEach(b=>b.onclick=()=>showCase(Number(b.dataset.shape)));
 
-  // Bin peaks into five-percentile intervals. Each dot is one fitted maximum.
-  function peakPlot() {
-    const bins = Array(20).fill(0);
-    peaks.positions.forEach(v=>bins[Math.floor(v/5)]++);
-    const w = Math.max(300,Math.round($('#peak-chart').clientWidth));
-    const x = n=>17+(w-34)*n/100;
-    const radius = Math.min(4.5,(w-34)/85), step = radius*2+.9;
-    const h = 68 + Math.ceil(Math.max(...bins)/2)*step;
-    const dots = bins.map((n,i)=>Array.from({length:n},(_,j)=>
-      point(x(i*5+2.5)+(j%2-.5)*step,h-32-Math.floor(j/2)*step,radius)).join('')).join('');
-    const axis = [0,20,40,60,80,100].map(t=>label(x(t),h-4,t)).join('');
-    $('#peak-chart').innerHTML = svg(w,h,`Fitted peaks in ${peaks.positions.length} contests. Median ${median.toFixed(1)}. Counts in five-point bins: ${bins.join(', ')}`,
-      dots+path([[x(median),25],[x(median),h-20]],'median')+label(x(median),16,'Median '+median.toFixed(1),'middle','direct')+axis);
-  }
-
   function render() {
     profile($('#primary-chart'),'svd',metric,false);
     profile($('#check-chart'),method,'mean',true);
-    peakPlot();
   }
   all('[data-metric],[data-method]').forEach(button=>button.onclick=()=>{
     const kind = button.dataset.metric ? 'metric' : 'method';
@@ -227,6 +209,20 @@
     if (innerWidth !== width) { width=innerWidth; render(); }
   });
 
+  // The answer stays veiled until the reader bets or scrolls past the chart.
+  const bars = $('#originality-bars');
+  const first = svd.mean[0].estimate, last = svd.mean[9].estimate;
+  function unveil() { bars.classList.remove('veiled'); }
+  all('[data-bet]').forEach(button => button.onclick = () => {
+    all('[data-bet]').forEach(b => b.setAttribute('aria-pressed', b === button));
+    const lead = {familiar: 'You got it. ', original: 'Readers went the other way. ', skip: ''}[button.dataset.bet];
+    $('.bet-result').textContent = lead + `The most familiar tenth averages ${first.toFixed(1)}. The most original averages ${last.toFixed(1)}, the lowest of all ten.`;
+    unveil();
+  });
+  addEventListener('scroll', () => {
+    if (bars.classList.contains('veiled') && bars.getBoundingClientRect().bottom < innerHeight * .45) unveil();
+  }, {passive: true});
+
   // Let the individual fits gather, then separate into families as they enter view.
   const selector = $('.shape-selector');
   const reveal = new IntersectionObserver(entries=>{
@@ -234,7 +230,7 @@
     reveal.disconnect();
     if (reduced.matches || innerWidth < 720 || !selector.animate) return;
     const middle = selector.getBoundingClientRect();
-    all('[data-shape] svg').forEach(el=>{
+    all('.shape-selector svg').forEach(el=>{
       const box = el.getBoundingClientRect();
       const offset = middle.left + middle.width/2 - box.left - box.width/2;
       el.animate([{transform:`translateX(${offset}px)`},{transform:'translateX(0)'}],

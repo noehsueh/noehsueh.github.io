@@ -153,11 +153,12 @@ for marker in story['park']['markers']:
     marker['group'] = int(park_groups.loc[park_rows.index[match][0]])
     marker['votes'] = int(park_rows.votes[match].iloc[0])
 examples_table = table('neighbors')
-# The current word model classifies #570 as Falling. Use a U-shaped
-# contest from the same curves table, with three locally saved examples.
-cases = pd.concat([table('cases').query("contest_id != 570"), pd.read_csv(WEB / 'sources/case_837.csv')])
+# The story shows the notebook's four examples. #570 is no longer U-shaped in the
+# current word model, and the notebook dropped it, so the gallery has no U-shaped case.
+STORY_CASES = (803, 558, 776, 606)
+cases = table('cases').query("contest_id in @STORY_CASES")
 for cid in cases.contest_id.unique():
-    if cid not in (776, 837):
+    if cid != 776:
         (WEB / f'assets/images/{cid}.jpg').write_bytes((ROOT / f'cartoons/{cid}.jpg').read_bytes())
 
 # Use the notebook's own pointwise contest bootstrap and peak calculation.

@@ -10,7 +10,7 @@ The archive contains **2,292,678 captions in 384 contests**, with approximately 
 
 Within each contest, we normalize whitespace, drop empty captions and mean ratings outside 1–3, keep the most-voted version of case-insensitive duplicates, then retain captions with at least 20 votes. We exclude contests with too few eligible captions or no usable vocabulary.
 
-The primary SVD analysis covers **2,149,886 scored captions in 376 contests**. In #776, the cleaned sample has 7,580 entries, of which 7,540 have usable TF–IDF vectors for the originality analysis. The opening phrase count and audience leaderboard use the cleaned sample. The opening counts “working from home” without regard to case, then adds captions containing “works from home” that the first search missed. The later “now” and “still” comparison also includes “work from home.” These searches use spaces between words. In the wording comparison, one caption appears in both groups. Together the 56 “still” and 159 “now” matches cover 214 distinct entries. Displayed places share the best rank in a tie, while rating percentiles use average ranks.
+The primary SVD analysis covers **2,149,886 scored captions in 376 contests**. In #776, the cleaned sample has 7,580 entries, of which 7,540 have usable TF–IDF vectors for the originality analysis. The opening phrase count and audience leaderboard use the cleaned sample. The opening counts “working from home” without regard to case, then adds captions containing “works from home” that the first search missed. These searches use spaces between words. Displayed places share the best rank in a tie, while rating percentiles use average ranks.
 
 <a id="method-embeddings"></a>
 
@@ -44,7 +44,7 @@ $$
 
 The notebook standardizes these scores within each contest before fitting curves. This does not change their order, nearest neighbors or decile membership. The worked examples show the raw mean distance.
 
-We rank scored captions from familiar to original and split them into ten approximately equal groups. Ties share an average rank and stay together. For #776, the first group contains 753 captions, the second 755 and the remaining groups 754 each. The opening line has raw originality about 0.00407 and belongs to group 1.
+We rank scored captions from familiar to original and split them into ten approximately equal groups. Ties share an average rank and stay together. The opening line has raw originality about 0.00407 and belongs to the most familiar group of #776.
 
 <a id="method-compare"></a>
 
@@ -56,15 +56,13 @@ We convert mean ratings into percentiles within the cleaned contest sample. With
 
 An audience favorite has a rating percentile of at least 90. Ties mean this need not be exactly 10% of entries. A group's hit rate is its number of favorites divided by its own number of scored captions.
 
-For #776, 76 of 753 captions in the most familiar group (10.1%) and 69 of 754 in the most original group (9.2%) made the top tenth.
-
 We give each contest the same weight. The shaded bands show pointwise 95% intervals from resampling whole contests 4,000 times. A straight line fitted separately in each contest slopes down in 368 of 376 contests. From the 10th to the 90th percentile of originality, the average fitted decline is 4.21 rating percentile points (95% interval 3.95 to 4.49). This describes an association. Changing a caption’s wording could also change its meaning.
 
-**The five shapes.** We also allow the line to bend by fitting a quadratic. Between the 10th and 90th percentiles of originality, we first check for an interior maximum. We classify the remaining fits with less than two rating percentile points of movement as nearly flat. The others fall, rise or have an interior minimum. The dots show observed group averages, while each quote has its own rating. The [gallery](#cartoon-shapes) uses contest #837 for the U shape. In the current word model, the notebook’s #570 example has a falling curve.
+**The five shapes.** We also allow the line to bend by fitting a quadratic. Between the 10th and 90th percentiles of originality, we first check for an interior maximum. We classify the remaining fits with less than two rating percentile points of movement as nearly flat. The others fall, rise or have an interior minimum. The dots show observed group averages, while each quote has its own rating. The [gallery](#cartoon-shapes) shows the notebook’s example for each shape except U-shaped, which covers only 10 contests.
 
 **How much evidence is there for a peak?** Of 155 curves with an interior maximum, 25 passed the Lind–Mehlum test for opposite slopes at the two ends after controlling the false discovery rate at 5%. The test is stricter than the shape label. Across 20 random splits, a peak in one half repeated in the other half 62% of the time.
 
-**A second measure.** MiniLM represents each sentence with 384 coordinates. We repeat the ten-neighbor calculation and within-contest grouping for 2,173,487 captions in 375 contests. With this measure, 55 contests have a fitted peak and 19 of those also have one in the word model. Only one contest passes the stricter test under both measures. See [the comparison](#embedding-endnote) and section 5 of the [notebook](https://github.com/epfl-ada/ada2026-ada-2026-project-group-95/blob/project_template/results.ipynb).
+**A second measure.** MiniLM represents each sentence with 384 coordinates. We repeat the ten-neighbor calculation and within-contest grouping for 2,173,487 captions in 375 contests. With this measure, 55 contests have a fitted peak and 19 of those also have one in the word model. Only one contest passes the stricter test under both measures. See [the comparison](#embedding-endnote) and Appendix F.5 of the [notebook](https://github.com/epfl-ada/ada2026-ada-2026-project-group-95/blob/project_template/results.ipynb).
 
 <a id="topic-method"></a>
 
@@ -90,7 +88,7 @@ For [the comparison across contests](#largest-vs-rest), we keep themes with at l
 
 ### 6 · Psychology behind the shapes
 
-*Used in [the five cartoons](#cartoon-shapes).*
+*Used in [the four cartoons](#cartoon-shapes).*
 
 Beside each cartoon, we suggest one reason why its curve might look the way it does. We wrote these after seeing the curves and did not test them. They rest on a step we can't check: our originality score measures how unusual a caption's words are. It doesn't measure how surprised readers were or how hard they had to think.
 
@@ -99,8 +97,6 @@ Beside each cartoon, we suggest one reason why its curve might look the way it d
 <a id="psych-shultz"></a>**Inverted U · Incongruity and resolution.** Shultz, T. R. (1972). [The role of incongruity and resolution in children's appreciation of cartoon humor](https://doi.org/10.1016/0022-0965%2872%2990074-4). *Journal of Experimental Child Psychology*, 13(3), 456–477. This study is about children and cartoons. We borrow its two steps, a surprise and then a way to make sense of it.
 
 <a id="psych-gorenz"></a>**Nearly flat · Coherence.** Gorenz, D., & Schwarz, N. (2026). [Is comedy funnier when it is easier to process? The interplay of fluency and coherence in humor appreciation](https://doi.org/10.1016/j.jesp.2026.104970). *Journal of Experimental Social Psychology*, 127, 104970. Comedy was funnier when it was easier to process, largely because that helped mismatched pieces make sense. The step from there to a flat curve is ours.
-
-<a id="psych-wyer"></a>**U-shaped · Comprehension and elaboration.** Wyer, R. S., & Collins, J. E. (1992). [A theory of humor elicitation](https://doi.org/10.1037/0033-295X.99.4.663). *Psychological Review*, 99(4), 663–688. The theory considers how hard the funny reading is to find, and how much people go on to think about what it implies. We use it to read individual captions, and don't claim that it predicts a U-shaped curve.
 
 <a id="psych-hillson"></a>**Rising · Domains interaction.** Hillson, T. R., & Martin, R. A. (1994). [What's so funny about that?: The domains-interaction approach as a model of incongruity and resolution in humor](https://doi.org/10.1007/BF02252473). *Motivation and Emotion*, 18(1), 1–29. In simple jokes comparing two things, the funniest ones joined distant worlds and still made sense. Those jokes had one fixed form, unlike the captions here.
 
@@ -117,7 +113,6 @@ The [SVD exporter](export_svd.py) recomputes the #776 example from cleaned capti
 | Saved result | Download |
 |---|---|
 | Rating and hit-rate profiles by method | [deciles.csv](data/notebook/deciles.csv) |
-| Three crossword captions from #837 | [case_837.csv](sources/case_837.csv) |
 | Notebook cartoon examples and ratings | [cases.csv](data/notebook/cases.csv) |
 | Per-contest curves | [curves.csv](data/notebook/curves.csv) |
 | Notebook theme composition and hit rates | [themes.csv](data/notebook/themes.csv) |

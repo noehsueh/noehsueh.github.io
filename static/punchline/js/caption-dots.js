@@ -1,8 +1,8 @@
 // Both pinned plots use the same caption IDs.
 (() => {
   const { data, $, escape } = window.Story;
-  const { phrase, neighbors, dotData, lift_freezer, groups_776 } = data;
-  const { phraseBins, references, matches, originality, groups, favorites } = dotData;
+  const { phrase, neighbors, dotData, lift_freezer } = data;
+  const { phraseBins, references, matches, originality } = dotData;
   const { topics, assignments, contests, baseline, popularity, comparison: concentrationExample } = data.topicModel;
   const assigned = topics.reduce((total, topic) => total + topic.entries, 0);
   const topicChart = $('#topic-chart');
@@ -22,7 +22,6 @@
   const labels = ['Opening line', 'Lift joke', 'Freezer joke'];
   const examples = [references[0], ...dotData.examples];
   const matchScores = [neighbors.closest, ...lift_freezer.map(row => row.neighbors)];
-  const seen = new Set(favorites);
   const ids = Array.from({length: phrase.total}, (_, i) => i);
   // Keep phrase runs contiguous. Spread the examples within their own
   // runs so the reader can follow individual dots as they leave the grid.
@@ -39,7 +38,6 @@
   });
   const scoredIds = ids.filter(i => originality[i] !== null);
   const sorted = [...scoredIds].sort((a,b) => originality[a] - originality[b]);
-  const columns = groups_776.size.map((_, n) => sorted.filter(i => +groups[i] === n));
   const mean = row => 1 - originality[references[row]];
   const fmt = value => value.toFixed(3);
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -100,8 +98,9 @@
   const phraseStages = [
     ['decision', 'Exact phrase matches', '1 dot = 1 caption'],
     ['what-did-the-count-miss', 'With “works from home”', '1 dot = 1 caption'],
+    // No passage of its own: the plot passes through the three axes on its way to the full cloud.
+    ['topic-axes'],
     ['caption-space'],
-    ['all-captions'],
     ['topic-distribution', 'Living-room themes', 'Number of entries'],
     ['topic-shares', 'Living-room themes', 'Share of assigned entries'],
     ['topic-concentration', 'Idea concentration', `Across ${contestScores.length} contests`],
@@ -116,26 +115,22 @@
   const comparisonFrame = phraseStages.findIndex(([id]) => id === 'largest-vs-rest');
   const scoringStages = [
     ['compare-directions', 'Comparing two captions', 'Cosine similarity'],
-    ['caption-similarity', 'Caption similarity', number(scoredIds.length - 1) + " other scored captions",
+    // No passage of its own: the plot passes through the similarity axis on its way to the ten matches.
+    ['similarity-axis', 'Caption similarity', number(scoredIds.length - 1) + " other scored captions",
       'The <b>ten closest matches</b> to our opening line sit on the right.'],
-    ['a2-examples', 'Ten closest matches', 'Similarity',
+    ['caption-similarity', 'Ten closest matches', 'Similarity',
       'Each row has ten matches. The black tick marks their average.'],
     ['originality-score', 'Originality', number(scoredIds.length) + " scored captions",
-      'Originality = 1 − average similarity to the ten closest matches.'],
-    ['a2-bet', 'Originality groups', `${Math.min(...groups_776.size)}–${Math.max(...groups_776.size)} per group`,
-      'Compare the <b>most familiar</b> and <em>most original</em> tenths.']
+      'Originality = 1 − average similarity to the ten closest matches.']
   ];
   const scoringStart = phraseStages.length;
   const passages = [...phraseStages, ...scoringStages].map(([id]) => document.getElementById(id));
   const choices = [...document.querySelectorAll('[data-embedding-example]')];
-  const betButtons = [...document.querySelectorAll('[data-bet]')];
   let stage = 0;
   let position = 0;
   let selection = 1;
   const angles = examples.map(id => Math.acos(neighbors.similarities[id]));
   let comparison = 0;
-  let reveal = 0;
-  let bet = '';
   let layout;
   let phraseLayout;
   let animation;
@@ -153,9 +148,7 @@
     if (index === 0) {
       caption.textContent = $('#embedding-note').textContent;
     } else {
-      caption.innerHTML = index === scoringStages.length - 1 && bet
-        ? `<b>${groups_776.hits[0]} familiar</b> and <em>${groups_776.hits[9]} original</em> captions reached the top tenth.`
-        : note;
+      caption.innerHTML = note;
     }
     $('#paper').classList.toggle('exploring', index === 0);
     canvas.setAttribute('aria-label', title + '. ' + $('#plot-note').textContent);
@@ -234,12 +227,7 @@
     const baseline = h - 39;
     const similarityX = score => lerp(left, right, (score + .2) / 1.2);
     const originalX = score => lerp(left, right, score / .8);
-    const groupWidth = w / 10;
-    const across = Math.max(8, Math.round(Math.sqrt(758 * groupWidth * .81 / (h - 70))));
-    const stepX = groupWidth * .82 / across;
-    const stepY = (h - 68) / Math.ceil(758 / across);
-    const dotRadius = Math.min(stepX, stepY) * .42;
-    const cloud = [], distribution = [], stacks = [], results = [];
+    const cloud = [], distribution = [];
     const rowY = row => (row + .64) * baseline / 3;
     const focus = [];
     const closest = new Set(matches[0]);
@@ -261,22 +249,8 @@
         y: rowY(j) + ((k % 3) - 1) * Math.min(8,h / 29),
         color: colors[j], r: w < 420 ? 3.1 : 4, opacity: .88};
     }));
-    columns.forEach((column,j) => {
-      const edge = j === 0 || j === 9;
-      const color = j === 0 ? blue : orange;
-      function stack(i,rank,show) {
-        const marked = edge && show && seen.has(i);
-        return {x: (j + .09) * groupWidth + (rank % across + .5) * stepX,
-          y: h - 37 - (Math.floor(rank / across) + .5) * stepY,
-          r: marked ? dotRadius * 1.14 : dotRadius, color: marked ? color : edge ? '#888b8c' : '#d1d1cc',
-          opacity: marked ? 1 : show ? .63 : 1};
-      }
-      column.forEach((i,k) => { stacks[i] = stack(i,k,false); });
-      const ordered = edge ? [...column].sort((a,b) => Number(seen.has(b)) - Number(seen.has(a))) : column;
-      ordered.forEach((i,k) => { results[i] = stack(i,k,true); });
-    });
     layout = {w,h,left,right,baseline,similarityX,originalX,rowY,
-      cloud,distribution,stacks,results,focus};
+      cloud,distribution,focus};
     measurePhrase(density);
     paint();
   }
@@ -383,7 +357,7 @@
   const mixedCaption = topicSpace.mix;
   const [firstAxis, secondAxis, thirdAxis] = topicSpace.axes.map(axis => axis.label.replaceAll(' · ', ', '));
   const spaceLabel = `The axes show “${firstAxis}”, “${secondAxis}” and “${thirdAxis}”. ` +
-    'A and B lie on the first axis, and C sits near the corner. Use the caption controls to read each example.';
+    'A and B lie on the first axis, and C sits near the corner. The examples are listed beside the plot.';
   const cloudCount = cloudGroups.reduce((total, group) => total + group.members.length, unassignedCloud.length);
   const cloudLabel = `${cloudCount.toLocaleString('en-US')} captions placed on the same three topic axes, ` +
     'colored by their assigned theme. Gray includes other themes and weak matches.';
@@ -404,19 +378,8 @@
   let vectorPosition = spaceDots[0].topic;
   let projected = [];
   let pointer;
-  const controls = $('#space-controls');
-
-  function showCaption(index) {
-    activeDot = (index + spaceDots.length) % spaceDots.length;
-    const dot = spaceDots[activeDot];
-    $('#vector-quote').textContent = dot.label + ' · “' + dot.caption + '”';
-    $('#vector-quote').style.color = dot.color;
-    if (reduced.matches || !layout) vectorPosition = dot.topic;
-    if (layout) changeStage(2);
-  }
-  controls.querySelectorAll('button').forEach((button,i) => {
-    button.addEventListener('click', () => showCaption(activeDot + (i ? 1 : -1)));
-  });
+  $('#space-examples').innerHTML = spaceDots.map(({label, caption, color}) =>
+    `<li style="color:${color}"><b>${label}</b> “${escape(caption)}”</li>`).join('');
   for (const [surface, interactiveStages] of [[phraseCanvas, [2, 3]], [canvas, [scoringStart]]]) {
     surface.addEventListener('pointerdown', event => {
       if (!interactiveStages.includes(stage) || !event.isPrimary) return;
@@ -435,15 +398,6 @@
     });
     surface.addEventListener('pointerup', event => {
       if (!pointer || !event.isPrimary) return;
-      if (!pointer.moved && surface === phraseCanvas && stage === 2) {
-        const rect = surface.getBoundingClientRect();
-        let best = 19, index = -1;
-        projected.forEach(({x,y},i) => {
-          const distance = Math.hypot(event.clientX-rect.left-x,event.clientY-rect.top-y);
-          if (distance < best) { best = distance; index = i; }
-        });
-        if (index >= 0) showCaption(index);
-      }
       pointer = null;
     });
     surface.addEventListener('pointercancel', () => { pointer = null; });
@@ -754,18 +708,6 @@
     });
   }
 
-  function drawStacks() {
-    const {w,h} = layout;
-    const size = w / 10;
-    for (let j=0; j<10; j++) {
-      const color = j === 0 ? blue : j === 9 ? orange : muted;
-      const label = bet ? (j === 0 || j === 9 ? groups_776.hits[j] : '') : j + 1;
-      text(String(label),(j+.5)*size,14,color,'center','bold 13px monospace');
-    }
-    text('Most familiar',2,h-12,blue,'left','600 13px DM, sans-serif');
-    text('Most original',w-2,h-12,orange,'right','600 13px DM, sans-serif');
-  }
-
   // The ten matches for each line converge on their mean before it changes scale.
   function particles(from, to, progress, move) {
     const {similarityX,rowY} = layout;
@@ -786,10 +728,6 @@
         const spread = ease((t - .4) / .6);
         x = lerp(lerp(a.x,similarityX(mean(row)),gather),b.x,spread);
         y = lerp(lerp(a.y,rowY(row),gather),b.y,spread);
-      }
-      if (move === 'sort') {
-        const wave = 4 * t * (1 - t);
-        y = lerp(y,layout.h * .5 + (i % 13 - 6) * 1.2,wave * .68);
       }
       if (opacity !== lastAlpha) {
         ctx.globalAlpha = opacity;
@@ -1043,7 +981,7 @@
     if (!layout) return;
     paintPhrase();
     ctx = scoringContext;
-    const {w,h,cloud,focus,distribution,stacks,results,similarityX,originalX} = layout;
+    const {w,h,cloud,focus,distribution,similarityX,originalX} = layout;
     ctx.clearRect(0,0,w,h);
     const p = Math.max(0, position - scoringStart);
     const labelIndex = Math.round(p);
@@ -1055,13 +993,8 @@
     layer(ease((p - 2.4) / .6) * (1 - ease(p - 3)), () => axis(originalX,[0,.2,.4,.6,.8],'Familiar','Original'));
     if (p < 1) particles([],cloud,p);
     else if (p < 2) particles(cloud,focus,p-1);
-    else if (p < 3) particles(focus,distribution,p-2,'collapse');
-    else if (p < 4) particles(distribution,stacks,p-3,'sort');
-    else particles(stacks,results,reveal);
-    if (p > 2 && p < 4) {
-      layer(ease((p-2)*3) * (1-ease((p-3)*2)), () => drawOriginality(ease((p-2.35)/.65)));
-    }
-    if (p > 3) layer(ease(p-3), drawStacks);
+    else particles(focus,distribution,Math.min(1,p-2),'collapse');
+    if (p > 2) layer(ease((p-2)*3), () => drawOriginality(ease((p-2.35)/.65)));
   }
 
   // Advance along a single reversible timeline, including when scrolling changes
@@ -1081,9 +1014,8 @@
     }
     comparison = lerp(comparison,selection-1,turn);
     if (Math.abs(comparison-(selection-1)) < .001) comparison = selection-1;
-    if (bet) reveal = Math.min(1,reveal + seconds * 1.4);
     paint();
-    if (position !== stage || vectorPosition !== goal || comparison !== selection-1 || (bet && reveal < 1)) {
+    if (position !== stage || vectorPosition !== goal || comparison !== selection-1) {
       animation = requestAnimationFrame(tick);
     }
   }
@@ -1096,7 +1028,6 @@
       position = stage;
       comparison = selection-1;
       vectorPosition = spaceDots[activeDot].topic;
-      reveal = bet ? 1 : 0;
       paint();
     } else if (!animation) {
       lastTime = performance.now();
@@ -1109,6 +1040,7 @@
     scrollFrame = 0;
     let next = 0;
     for (let i=1; i<passages.length; i++) {
+      if (!passages[i]) continue;
       const figure = i < scoringStart ? $('#phrase-paper') : $('#paper');
       const stacked = getComputedStyle(figure.parentElement).display === 'block';
       const pinned = stacked && getComputedStyle(figure).position === 'sticky';
@@ -1137,16 +1069,6 @@
   describeAngle();
   $('#originality-calculation').textContent =
     '1 − ' + mean(0).toFixed(5) + ' = ' + originality[references[0]].toFixed(5);
-  betButtons.forEach(button => button.addEventListener('click', () => {
-    bet = button.dataset.bet;
-    betButtons.forEach(el => el.setAttribute('aria-pressed', el === button));
-    const result = i => `${groups_776.hits[i]} out of ${groups_776.size[i]} (${percentage(groups_776.hits[i] / groups_776.size[i])})`;
-    $('.bet-result').textContent = (bet === 'familiar' ? 'You got it. ' : '') +
-      `In the most familiar group, ${result(0)} made the top tenth. In the most original, ${result(9)}. Familiar wins, but barely. Does that hold for the other cartoons?`;
-    displayed = -1;
-    changeStage(passages.length - 1);
-  }));
-
   for (const match of neighbors.closest) {
     const row = document.createElement('li');
     row.textContent = '“' + match.caption + '” · ' + fmt(match.similarity);
@@ -1187,7 +1109,6 @@
     }
   };
 
-  showCaption(0);
   measure();
   followScroll(true);
   const plotObserver = new ResizeObserver(measure);
