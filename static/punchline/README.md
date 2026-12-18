@@ -60,6 +60,8 @@ The source of truth is [results.ipynb](../results.ipynb), its [analysis function
 2. In `web/` run `npm ci` and `npm run build:data` to regenerate the downloads, chart data and JavaScript. For narrative-only changes, run `npm run build`. This also stamps the asset versions in `index.html`.
 3. Run `python scripts/verify_release.py` from the repository root. Preview with `python -m http.server 8000` from the root and visit <http://localhost:8000/>.
 
+Pushes to the course repository’s default branch publish the committed `web/` files to its GitHub Pages site. The personal site checks for a new course revision every five minutes and deploys it at <https://noehsueh.github.io/punchline/>.
+
 **Act I.** The three axes show three of the eight NMF themes. The exporter checks the refitted labels against the notebook. Of 7,580 cleaned entries in #776, 4,459 meet the coverage threshold. All eight themes stay separate. The bars keep the same order as they switch from counts of reader favorites to rates within each theme. The last plot compares the largest eligible theme with all other eligible themes pooled in each contest.
 
 **Act II.** The primary profiles use TF–IDF and SVD for 376 contests. In #776, 7,540 entries have a usable SVD score. The comparison with MiniLM uses a slightly different sample. The current SVD fit for #570 falls, so the U-shaped example uses #837. Its three captions are saved in `sources/case_837.csv`. They were scored with the same cleaning, SVD and decile functions as the notebook. Their group means are checked against `deciles.csv`.
