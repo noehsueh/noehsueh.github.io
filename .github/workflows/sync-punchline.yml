@@ -19,7 +19,9 @@ concurrency:
 
 jobs:
   sync:
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - name: Copy the published website into the Hugo static directory
